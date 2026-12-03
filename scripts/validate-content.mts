@@ -1,6 +1,6 @@
 /**
  * Checks documentation pages against the conventions in
- * content/docs/overview/writing-docs.mdx. Exits with code 1 on any violation.
+ * docs/writing/documentation-structure.md. Exits with code 1 on any violation.
  *
  * - title: at most 60 characters; description: 120–155 characters
  * - unique descriptions, and unique rendered (browser) titles

@@ -75,14 +75,15 @@ lib/
 scripts/
   validate-links.mts    internal link checker
   validate-content.mts  page convention checker
-docs-internal/       maintainer notes, not published (sources, snapshots, hand-offs)
+docs/                maintainer notes, not published: writing rules, templates, sources and hand-offs
+.agents/skills/      documentation skills (.claude/skills/ links to them)
 ```
 
 ## Writing documentation
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Where each page's facts come from, and the product
-documentation issues found while writing them, are in
-[docs-internal/sources-and-handoffs.md](docs-internal/sources-and-handoffs.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the rules in [docs/writing/](docs/writing/). Where each
+page's facts come from, and the product documentation issues found while writing them, are in
+[docs/sources-and-handoffs.md](docs/sources-and-handoffs.md). Agents: see [AGENTS.md](AGENTS.md).
 
 ## Deployment
 

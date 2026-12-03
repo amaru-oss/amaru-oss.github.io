@@ -1,8 +1,9 @@
 # Contributing to the documentation
 
-The rules for writing pages are published on the site itself, at
-[`/docs/overview/writing-docs`](content/docs/overview/writing-docs.mdx). This file summarizes them
-and lists the mechanics.
+The rules for writing pages are in [docs/writing/](docs/writing/): structure, writing guidelines,
+MDX conventions, technical accuracy and page templates. This file summarizes them and lists the
+mechanics. Step-by-step workflows (create, update, review, validate, release) are skills in
+[.agents/skills/](.agents/skills/), usable by people and agents alike.
 
 ## In short
 
@@ -29,7 +30,8 @@ and lists the mechanics.
 
 ## Components and MDX
 
-The components available in every page are listed on the writing page and registered in
+The components available in every page are listed in
+[docs/writing/mdx-conventions.md](docs/writing/mdx-conventions.md) and registered in
 `components/mdx.tsx`. In MDX, put placeholders such as `<ticket>` in backticks and write links as
 `[text](url)`.
 
@@ -42,5 +44,5 @@ pnpm check   # lint, typecheck, validate:links, validate:content, build
 ```
 
 Record any inaccuracy you find in a product repository's own docs in
-[docs-internal/sources-and-handoffs.md](docs-internal/sources-and-handoffs.md); fix the product
+[docs/sources-and-handoffs.md](docs/sources-and-handoffs.md); fix the product
 repository through its own pull request, not here.

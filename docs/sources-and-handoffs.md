@@ -1,6 +1,6 @@
 # Sources, snapshots and accuracy hand-offs
 
-Maintainer notes, **not published**. The site renders `content/docs/` only. This file records
+Maintainer notes, **not published**: the site renders `content/docs/` only, never `docs/`. This file records
 where the published facts come from and what the product repositories' own docs get wrong.
 
 ## Snapshots
