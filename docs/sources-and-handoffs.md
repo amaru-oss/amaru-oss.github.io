@@ -57,6 +57,7 @@ structure and conventions, never product facts, so it has no conflict with eithe
 | Amaru status and milestones | `amaru/get-started/status-and-roadmap` | `README.md`, `docs/architecture/ROADMAP.md` |
 | Amaru terms | `amaru/get-started/terminology` | `docs/product/GLOSSARY.md` |
 | Amaru tools and checks | `amaru/get-started/build-from-source`, `contributing/development` | `docs/engineering/validation.md`, `Makefile` |
+| Why Amaru, the name, project history (website `/about`, not docs) | `app/(home)/about/page.tsx` | amaru `README.md`, `docs/product/PRD.md` §1, §2, §4, `docs/architecture/ARCHITECTURE.md`, ADR-0031; amaru-light `docs/migrating-from-v1.md` |
 | Platform packages and limits | `amaru/architecture/platform-core` | `services/platform/README.md` |
 | Contracts and SDK | `amaru/architecture/contracts-and-sdk` | `packages/contracts/README.md` |
 | Binary name collision | `overview/compare-projects` | both repositories |

@@ -6,8 +6,10 @@ import {
   DocsTitle,
 } from 'fumadocs-ui/layouts/docs/page';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getMDXComponents } from '@/components/mdx';
+import { productLogos } from '@/lib/brand';
 import { getDocsPageTitle } from '@/lib/site';
 import { getPageImage, source } from '@/lib/source';
 
@@ -21,6 +23,8 @@ export default async function Page({ params }: PageProps) {
   if (!page) notFound();
 
   const MDX = page.data.body;
+  // A product's index page shows the product emblem above its title.
+  const logo = page.slugs.length === 1 ? productLogos[page.slugs[0]] : undefined;
 
   return (
     <DocsPage
@@ -30,6 +34,9 @@ export default async function Page({ params }: PageProps) {
       // so readers always know which product's docs they are in.
       breadcrumb={{ includeRoot: true, includeSeparator: true }}
     >
+      {logo ? (
+        <Image src={logo} alt={`${page.data.title} logo`} width={96} height={96} priority className="size-24" />
+      ) : null}
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
       <DocsBody>

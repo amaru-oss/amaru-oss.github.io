@@ -27,7 +27,7 @@ pages; each product repository owns its technical facts.
 
 ```text
 app/
-  (home)/              landing page and /design-system/foundations
+  (home)/              landing page, /about and /design-system/foundations
   docs/                docs layout and [[...slug]] page (metadata, canonical, OG)
   api/search/          Fumadocs search endpoint
   og/docs/             Open Graph images
@@ -38,6 +38,7 @@ components/mdx.tsx     MDX components available in every page
 components/design-system/  foundations page helpers (read token values at runtime)
 content/docs/          the documentation (MDX + meta.json)
 lib/site.ts            site URL, product registry, getDocsPageTitle
+lib/brand.ts           product logos (next/image imports); files in public/brand/
 lib/source.ts          content collection, loader, llms
 lib/layout.shared.tsx  header and navigation shared by layouts
 scripts/               validate-links.mts, validate-content.mts
@@ -85,7 +86,9 @@ docs/                  unpublished: writing rules, templates, sources and hand-o
 - Code: TypeScript strict, `@/*` import alias, ESLint `next/core-web-vitals` + `next/typescript`.
   Follow the style of the surrounding file; there is no Prettier config.
 - New MDX components: only when Fumadocs has none; register them in `components/mdx.tsx`.
-- Product names, descriptions and repository URLs: only in `lib/site.ts`.
+- Product names, descriptions and repository URLs: only in `lib/site.ts`. Logos: only in
+  `lib/brand.ts` (`lib/site.ts` stays image-free; plain Node scripts import it). Favicons follow
+  Next.js file conventions in `app/` (`favicon.ico`, `icon*.png`, `apple-icon.png`, `manifest.ts`).
 - Docs pages: title ≤60 characters, description 120–155, both unique; purpose first; `## Next steps`
   last; H2/H3 only. Details in [docs/writing/documentation-structure.md](docs/writing/documentation-structure.md).
 

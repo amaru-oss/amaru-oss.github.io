@@ -1,4 +1,6 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
+import Image from 'next/image';
+import { amaruLogo } from './brand';
 import { docsRoute, githubOrgUrl, products, siteName } from './site';
 
 /**
@@ -8,7 +10,12 @@ import { docsRoute, githubOrgUrl, products, siteName } from './site';
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
-      title: siteName,
+      title: (
+        <>
+          <Image src={amaruLogo} alt="" width={28} height={28} className="size-7" />
+          <span>{siteName}</span>
+        </>
+      ),
     },
     githubUrl: githubOrgUrl,
     links: [
@@ -22,6 +29,11 @@ export function baseOptions(): BaseLayoutProps {
         url: `${docsRoute}/${product.slug}`,
         active: 'nested-url' as const,
       })),
+      {
+        text: 'About',
+        url: '/about',
+        active: 'url',
+      },
     ],
   };
 }

@@ -45,6 +45,7 @@ See `.env.example`.
 | Route | Content |
 | --- | --- |
 | `/` | Landing page (`app/(home)`) |
+| `/about` | Why Amaru, the name and the projects' history (`app/(home)/about`) |
 | `/docs` | Documentation landing page |
 | `/design-system/foundations` | Design tokens reference (not indexed) |
 | `/docs/overview/...` | Ecosystem overview |
