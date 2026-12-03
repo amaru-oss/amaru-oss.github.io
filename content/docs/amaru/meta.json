@@ -1,0 +1,7 @@
+{
+  "title": "Amaru",
+  "description": "Engineering execution platform",
+  "icon": "Layers",
+  "root": true,
+  "pages": ["index", "get-started", "architecture", "contributing"]
+}

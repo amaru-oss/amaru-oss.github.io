@@ -1,0 +1,67 @@
+---
+title: Amaru
+description: Amaru is an engineering execution platform that coordinates humans, AI agents, tools and workflows while the engineer stays in control. No release yet.
+---
+
+<Callout type="warn" title="No release yet">
+  Amaru is at the product foundation stage. Milestone M3 (Platform core) is in progress and there is
+  no ready-to-install release. See [Status and roadmap](/docs/amaru/get-started/status-and-roadmap).
+</Callout>
+
+Amaru coordinates humans, AI agents, tools, knowledge, workflows and execution environments across
+the software development lifecycle. Humans set intent, scope, quality criteria and approval
+boundaries; agents carry out delegated work inside explicit policies; workflows coordinate
+multi-step activities; and every result, decision and piece of evidence stays observable and
+auditable. Amaru does not replace Git, GitHub, issue trackers, IDEs, CI or specialized engineering
+tools: it integrates with them and orchestrates work across them.
+
+> In Andean tradition the amaru is the serpent that crosses the worlds and carries water between
+> them; here it carries work between humans, AI agents, tools and environments, and the engineer
+> decides where it flows.
+
+## The problem
+
+Work delegated to AI agents and tools is scattered across terminals, chats, CI logs and scripts.
+There is rarely one record of what an agent was asked, with which context, what it changed and who
+accepted it. Permissions and approvals differ per tool, multi-step work is stitched together by hand
+and lost on a crash, and workflows get written against a single agent vendor.
+
+## Amaru at a glance
+
+Amaru is designed in the open before it is built: every significant decision is written down,
+every contract is versioned, and every milestone leaves recorded evidence. On `main` today:
+
+| On `main` | Details |
+| --- | --- |
+| **76** architecture decision records | 70 accepted, 6 superseded, from the deployment model to the Desktop shell |
+| **181** catalogued features | In 21 areas, from Projects and Workflows to Policy, Plugins and Execution Environments |
+| **50** API operations | Over 33 paths in one OpenAPI contract, with a TypeScript SDK generated from it |
+| **157** JSON Schemas | Including 26 event types, plus a Protobuf Worker protocol |
+| **385** contract fixtures | Example payloads that the Go and TypeScript tests check against the contracts |
+| **~38,000** lines of Go | The Platform core, spikes and tools, with **~31,000** more lines of tests in 161 test files |
+| **22** database migrations | Forward-only PostgreSQL schema changes |
+| **259** design documents | About 20,000 lines of product, architecture, engineering and security writing |
+| **179** evidence files | Recorded validation results for milestones M1 and M3 |
+| **3** operating systems | The M1 spikes ran on Ubuntu 24.04, macOS 15 and Windows 2025 |
+
+The [target architecture](/docs/amaru/get-started/status-and-roadmap#target-architecture) shows where
+all of this is heading.
+
+## Choose your path
+
+| You want to… | Go to |
+| --- | --- |
+| Know what exists today and what is planned | [Get started](/docs/amaru/get-started) |
+| Understand how the system is built | [Architecture](/docs/amaru/architecture) |
+| Work on the code, or report a vulnerability | [Contributing](/docs/amaru/contributing) |
+
+## Which version am I reading?
+
+These pages describe the `main` branch of [amaru-oss/amaru](https://github.com/amaru-oss/amaru) at
+commit `116da53` (2026-12-01). Work on feature branches is not described.
+
+| | |
+| --- | --- |
+| Languages | Go (Platform), TypeScript (SDK and contract tests) |
+| Intended users | Individual engineers working with AI agents first; team leads, self-host operators and plugin authors later |
+| License | Amaru Community License 1.0 (fair-code, source-available); contracts and SDK Apache-2.0 |

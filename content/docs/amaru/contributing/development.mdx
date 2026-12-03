@@ -1,0 +1,56 @@
+---
+title: Development
+description: How Amaru is developed, with its make targets, local validation, conventions and ADRs, the contributor license agreement and the license terms.
+---
+
+<Callout title="Not accepting external contributions yet">
+  The project is at the foundation stage and is not yet accepting external contributions. The CLA
+  text and signing process are in place for when it does.
+</Callout>
+
+These are the commands and rules for working on Amaru's code.
+
+## Make targets
+
+| Target | Purpose |
+| --- | --- |
+| `make check` | `fmt`, `vet`, `test`, `docs-check`, the spike checks, `contracts-test`, `contracts-proto`, `contracts-ts`, `sdk-ts` and `platform-test` |
+| `make docs-check` | Documentation checks only |
+| `make platform-test` / `make platform-test-pg` | Platform unit tests / PostgreSQL-backed tests |
+| `make contracts-test`, `make contracts-proto`, `make contracts-ts` | Contract checks |
+| `make sdk-ts` | SDK checks |
+
+The tools each target needs are listed in [Build from source](/docs/amaru/get-started/build-from-source#before-you-begin).
+
+## Validation is local
+
+No CI workflow runs `make check` on `main`; the only workflow belongs to an M1 spike. Run
+`make check` yourself before proposing a change, and `make platform-test-pg` when you touch
+PostgreSQL code. Milestone evidence is recorded under `docs/validation/`.
+
+## Conventions and decisions
+
+Maintainers and agents follow [AGENTS.md](https://github.com/amaru-oss/amaru/blob/main/AGENTS.md) and the
+[conventions](https://github.com/amaru-oss/amaru/blob/main/docs/engineering/CONVENTIONS.md), and record significant decisions as ADRs in
+`docs/architecture/adr/`. There are 76 ADRs on `main`, numbered from 0001, plus a template.
+
+## Contributor License Agreement
+
+External contributions require the [Amaru Individual Contributor License Agreement](https://github.com/amaru-oss/amaru/blob/main/CLA.md).
+The signing process is described in [CONTRIBUTING.md](https://github.com/amaru-oss/amaru/blob/main/CONTRIBUTING.md#contributor-license-agreement).
+
+## License
+
+The root license is the **Amaru Community License 1.0**, a fair-code, source-available license.
+It permits personal use, Internal Use (including commercial organizations), self-hosting and
+non-commercial forks; resale, commercial sublicensing and Hosted Services require a separate
+written commercial license. Contracts and SDKs are Apache-2.0.
+
+Amaru is not OSI-approved open source. Read the [license text](https://github.com/amaru-oss/amaru/blob/main/LICENSE) for the exact terms.
+
+Based on [README.md](https://github.com/amaru-oss/amaru/blob/main/README.md#contributing), [CONTRIBUTING.md](https://github.com/amaru-oss/amaru/blob/main/CONTRIBUTING.md).
+
+## Next steps
+
+- [Report a vulnerability](/docs/amaru/contributing/report-vulnerability): the private channel for security problems.
+- [Building blocks](/docs/amaru/architecture/building-blocks#repository-layout): where each part of the code lives.

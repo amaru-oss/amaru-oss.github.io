@@ -1,0 +1,65 @@
+---
+title: Claim issues
+description: Choose which issues Amaru Light works on through autonomous intake, a milestone drain or a manual claim, plus analysis mode and per-ticket agents.
+---
+
+Amaru Light turns an issue into a ticket when it claims it. Choose how it claims work: by itself,
+for a milestone, or one issue at a time.
+
+## Before you begin
+
+A running or configured daemon; see the [quickstart](/docs/amaru-light/get-started/quickstart).
+
+## Three ways to claim
+
+| Mode | Command | What is claimed |
+| --- | --- | --- |
+| Autonomous | `amaru serve` | Issues with one of the project's `intake.labels` and/or assigned to `intake.assignee` |
+| Milestone | `amaru drain owner/name --milestone "v1.2"` | Every open issue of the milestone, then the command exits |
+| Manual | `amaru claim owner/name#42 [--now] [--analyze] [--agent <name>]` | One issue you pick; `amaru claim CAMEL-12345` for a [Jira project](/docs/amaru-light/use/jira-tickets) |
+
+```sh
+amaru -c amaru.yaml claim 'owner/name#42'          # queue one issue
+amaru -c amaru.yaml drain owner/name --milestone "v1.2"
+```
+
+A project needs `intake.labels`, `intake.assignee` or both, except a Jira project, which may leave
+`intake` out and claim by hand only. Manual claims and milestone drains ignore `labels` and
+`assignee`.
+
+<Callout>
+  Quote issue references in zsh, where `#` can be a glob character. Run one daemon per state
+  directory: stop `serve` before a `drain`.
+</Callout>
+
+## Order of work
+
+Issues with a skip label (`amaru:hold`, `needs-human` by default) are never started. Priority
+labels go first, in the order listed, then the milestone due date, then age.
+
+## Analysis instead of implementation
+
+With `intake.analyze_label` set, for example `amaru:analyze`, an issue with that label is analyzed
+instead of implemented: the agent reads the code and writes an analysis that the daemon posts as a
+comment. No branch is pushed and no pull request is opened. `amaru claim --analyze` does the same
+for one issue.
+
+## Choose the agent
+
+The daemon file can define several agents, and a project names the one its tickets use:
+
+- **One issue:** `amaru claim owner/name#42 --agent claude`, or the list on the web page.
+- **A ticket under way:** `amaru agent <ticket> claude`. The new agent takes over at the next turn
+  and starts a new session with the issue and the commits on the branch so far.
+- **A project:** `amaru default-agent owner/name claude`; without an agent, back to the project
+  file's. New and queued tickets get it.
+
+These choices are stored in the daemon's database and survive a restart.
+
+Based on [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md#ways-to-claim-work) and
+[docs/configuration.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/configuration.md#intake).
+
+## Next steps
+
+- [Steer tickets](/docs/amaru-light/use/steer-tickets): what to do once a ticket runs.
+- [Project file](/docs/amaru-light/reference/project-file#intake): every intake key.

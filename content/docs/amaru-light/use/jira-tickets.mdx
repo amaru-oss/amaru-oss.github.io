@@ -1,0 +1,49 @@
+---
+title: Jira tickets
+description: Configure Amaru Light to take tickets from a Jira project while the code, the pull requests and the review loop stay on GitHub.
+---
+
+A project can take its tickets from Jira instead of GitHub issues. The code and the pull requests
+stay on GitHub: the daemon reads the Jira issue, works on it in the GitHub repository and opens the
+pull request there. This fits projects such as Apache Camel, whose issues are on the ASF Jira
+(`CAMEL-12345`) and whose code is on GitHub (`apache/camel`).
+
+## Before you begin
+
+- A working GitHub setup for the repository; see
+  [GitHub access](/docs/amaru-light/operate/github-access).
+- Optionally, a Jira personal access token. Without one, issues are read anonymously and nothing is
+  posted to Jira.
+
+## Configure the project
+
+```yaml title="project.yaml"
+repo: apache/camel
+fork: my-bot/camel
+base_branch: main
+agent: claude
+
+jira:
+  url: https://issues.apache.org/jira
+  project: CAMEL
+  # token_env: JIRA_TOKEN
+  # jql: 'assignee = currentUser() AND labels = amaru'
+  # comment: true
+```
+
+A Jira project may leave `intake` out; its issues are then claimed by hand:
+
+```sh
+amaru -c amaru.yaml claim CAMEL-12345
+```
+
+With `jira.jql` set, `amaru serve` also picks up matching open issues by itself. Every key is in
+the [project file reference](/docs/amaru-light/reference/project-file#jira).
+
+Based on [docs/jira.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/jira.md).
+
+## Next steps
+
+- [Claim issues](/docs/amaru-light/use/claim-issues): manual claims and analysis mode.
+- [Environment variables](/docs/amaru-light/reference/environment-variables): where the Jira token is
+  read from.

@@ -1,0 +1,7 @@
+{
+  "title": "Amaru Light",
+  "description": "Issues to pull requests with agent CLIs",
+  "icon": "Feather",
+  "root": true,
+  "pages": ["index", "get-started", "use", "operate", "reference", "contributing"]
+}

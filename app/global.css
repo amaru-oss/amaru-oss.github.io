@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+/* Fumadocs takes its colors from the shadcn-style semantic variables in foundations.css. */
+@import 'fumadocs-ui/css/shadcn.css';
+@import 'fumadocs-ui/css/preset.css';
+@import './styles/foundations.css';

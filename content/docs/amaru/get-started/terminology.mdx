@@ -1,0 +1,79 @@
+---
+title: Terminology
+description: The central Amaru terms, such as Work Item, Workflow, Step, Execution, Capability, Provider, Worker and Policy, with the prototype terms Amaru retired.
+---
+
+Amaru's glossary is the single source of its terminology; other documents use its terms with these
+meanings. This page lists the central ones. Most describe the design; for what is built today, see
+[Status and roadmap](/docs/amaru/get-started/status-and-roadmap).
+
+## Work
+
+| Term | Meaning |
+| --- | --- |
+| Organization | The top-level owner of Projects, users, Policies and billing. A local single-user Instance has one implicit Organization. |
+| Instance | One running Amaru Platform deployment that a client connects to: a local install, a self-hosted server or a Cloud tenant endpoint. |
+| Project | An existing engineering codebase that Amaru coordinates. Its files stay authoritative and are never reorganized. |
+| Work Package | A group of related Work Items with a goal, such as an epic, a milestone or a feature. |
+| Work Item | A unit of intended work with a status set by a human. It may depend on other Work Items. |
+| Delivery loop | An opt-in reconciler per Work Package that drives Work Items through implement, check, review and pull request, with humans approving and merging. |
+
+## Execution
+
+| Term | Meaning |
+| --- | --- |
+| Workflow | A versioned definition of multi-step work: a graph of Steps with ordering and data edges, plus variables. |
+| Step | One node of a Workflow: a trigger, agent, tool, system, review or Approval step. |
+| Trigger | What starts an Execution: a human action, a webhook, a schedule or the Delivery loop. Every Trigger goes through Policy. |
+| Execution | One run of a Workflow or a single Step, with the lifecycle `queued → running ⇄ waiting → succeeded / failed / cancelled`, an ordered Event stream and recorded Evidence. |
+| Step Execution | The record of one Step inside an Execution; the unit Workers run. |
+| Event | An immutable, ordered record of something that happened. The basis of observability and audit. |
+| Artifact | An input or output of work that the Platform tracks, identified by path and content hash. |
+| Evidence | What an Execution records to justify its result: context, snapshots, outputs, diffs, logs, check results and usage. |
+| Local Check | A human-configured command run against a specific commit in an isolated worktree. It complements hosted CI. |
+
+## Agents and tools
+
+| Term | Meaning |
+| --- | --- |
+| Agent | A reusable definition of an AI worker: instructions, model and provider preferences, Skills, requested Capabilities and tool scope. Not a running process. |
+| Skill | User-owned procedural knowledge, in Markdown, that an Agent may reference, with explicit trust and a content hash. |
+| Capability | A named, typed unit of work, such as `agent.run` or `code.test`, independent of which tool performs it. |
+| Provider | An implementation of one or more Capabilities for a concrete tool or service. |
+
+## Where work runs
+
+| Term | Meaning |
+| --- | --- |
+| Execution Environment | A machine or sandbox where Steps run, with its own tools, operating system and trust level. |
+| Worker | A process in an Execution Environment that accepts Step assignments and runs them through Providers. It holds no authoritative state. |
+| Lease | A time-limited claim by a Worker on a Step assignment, renewed by heartbeat. |
+| Worktree | An isolated Git working copy the Platform creates for one Work Item or Step. |
+
+## Control
+
+| Term | Meaning |
+| --- | --- |
+| Approval | An explicit human decision required before a consequential action proceeds, recorded with who, what, when and on what Evidence. |
+| Grant | A standing, recorded human authorization for an Agent, Workflow or Plugin to use a Capability or resource. |
+| Policy | Rules that decide which Capabilities may be used, where, and which actions need an Approval. Grants are its standing decisions. |
+
+## Retired terms
+
+Earlier internal prototypes used other names. Amaru does not use them:
+
+| Do not use | Use |
+| --- | --- |
+| Task | Step Execution |
+| Autoloop | Delivery loop |
+| WorkflowRun | Execution |
+| Workspace (a tenant) | Organization |
+| Workspace (a Git working copy) | Worktree |
+
+Based on [docs/product/GLOSSARY.md](https://github.com/amaru-oss/amaru/blob/main/docs/product/GLOSSARY.md).
+
+## Next steps
+
+- [Building blocks](/docs/amaru/architecture/building-blocks): how Platform, Workers and clients fit
+  together.
+- [Compare the projects](/docs/overview/compare-projects): Amaru Light uses different terms.
