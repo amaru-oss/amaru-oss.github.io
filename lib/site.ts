@@ -46,3 +46,23 @@ export const products = [
 export function getProductBySlug(slug: string | undefined): Product | undefined {
   return products.find((product) => product.slug === slug);
 }
+
+/**
+ * The browser/SEO title of a docs page. Product pages are qualified with the
+ * product name so pages such as "Quickstart" stay unique across products;
+ * other pages use the root title template (`%s | Amaru`).
+ *
+ * Shared by `generateMetadata` and `scripts/validate-content.mts`.
+ */
+export function getDocsPageTitle(
+  pageTitle: string,
+  slugs: readonly string[],
+): { title: string; absolute: boolean } {
+  const product = getProductBySlug(slugs[0]);
+  if (!product) return { title: pageTitle, absolute: false };
+  const title =
+    pageTitle === product.name
+      ? `${product.name} documentation`
+      : `${pageTitle} – ${product.name} documentation`;
+  return { title, absolute: true };
+}

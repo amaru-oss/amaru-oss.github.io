@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "validate:links": "node scripts/validate-links.mts",
-    "check": "pnpm lint && pnpm typecheck && pnpm validate:links && pnpm build"
+    "check": "pnpm lint && pnpm typecheck && pnpm validate:links && pnpm validate:content && pnpm build",
+    "validate:content": "node scripts/validate-content.mts"
   },
   "dependencies": {
     "fumadocs-core": "16.19.9",

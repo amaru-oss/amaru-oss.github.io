@@ -8,7 +8,8 @@ import {
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getMDXComponents } from '@/components/mdx';
-import { getPageImage, getProduct, source } from '@/lib/source';
+import { getDocsPageTitle } from '@/lib/site';
+import { getPageImage, source } from '@/lib/source';
 
 interface PageProps {
   params: Promise<{ slug?: string[] }>;
@@ -52,19 +53,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const page = source.getPage(slug);
   if (!page) notFound();
 
-  const product = getProduct(page);
-  // Qualify product page titles so pages such as "Getting started" stay
-  // distinguishable across products, e.g. "Getting started – Amaru Light documentation".
-  const title = product
-    ? page.data.title === product.name
-      ? `${product.name} documentation`
-      : `${page.data.title} – ${product.name} documentation`
-    : page.data.title;
+  // Product pages are qualified ("Quickstart – Amaru Light documentation") and
+  // skip the root "%s | Amaru" template; see getDocsPageTitle.
+  const { title, absolute } = getDocsPageTitle(page.data.title, page.slugs);
   const image = getPageImage(page).url;
 
   return {
-    // Product titles are already qualified, so skip the root "%s | Amaru" template.
-    title: product ? { absolute: title } : title,
+    title: absolute ? { absolute: title } : title,
     description: page.data.description,
     alternates: {
       canonical: page.url,
