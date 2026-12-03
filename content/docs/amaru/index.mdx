@@ -26,6 +26,27 @@ There is rarely one record of what an agent was asked, with which context, what 
 accepted it. Permissions and approvals differ per tool, multi-step work is stitched together by hand
 and lost on a crash, and workflows get written against a single agent vendor.
 
+## Amaru at a glance
+
+Amaru is designed in the open before it is built: every significant decision is written down,
+every contract is versioned, and every milestone leaves recorded evidence. On `main` today:
+
+| On `main` | Details |
+| --- | --- |
+| **76** architecture decision records | 70 accepted, 6 superseded, from the deployment model to the Desktop shell |
+| **181** catalogued features | In 21 areas, from Projects and Workflows to Policy, Plugins and Execution Environments |
+| **50** API operations | Over 33 paths in one OpenAPI contract, with a TypeScript SDK generated from it |
+| **157** JSON Schemas | Including 26 event types, plus a Protobuf Worker protocol |
+| **385** contract fixtures | Example payloads that the Go and TypeScript tests check against the contracts |
+| **~38,000** lines of Go | The Platform core, spikes and tools, with **~31,000** more lines of tests in 161 test files |
+| **22** database migrations | Forward-only PostgreSQL schema changes |
+| **259** design documents | About 20,000 lines of product, architecture, engineering and security writing |
+| **179** evidence files | Recorded validation results for milestones M1 and M3 |
+| **3** operating systems | The M1 spikes ran on Ubuntu 24.04, macOS 15 and Windows 2025 |
+
+The [target architecture](/docs/amaru/get-started/status-and-roadmap#target-architecture) shows where
+all of this is heading.
+
 ## Choose your path
 
 | You want to… | Go to |

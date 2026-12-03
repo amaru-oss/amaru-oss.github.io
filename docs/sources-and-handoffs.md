@@ -54,7 +54,8 @@ structure and conventions, never product facts, so it has no conflict with eithe
 | Prompt guard | `amaru-light/operate/prompt-guard` | `docs/prompt-guard.md` |
 | Troubleshooting | `amaru-light/operate/troubleshooting` | `docs/troubleshooting.md` |
 | Components and modules | `amaru-light/contributing/architecture` | `docs/design.md`, `src/` tree |
-| Amaru status and milestones | `amaru/get-started/status-and-roadmap` | `README.md`, `docs/architecture/ROADMAP.md` |
+| Amaru status and milestones, target architecture diagram | `amaru/get-started/status-and-roadmap` | `README.md`, `docs/architecture/ROADMAP.md`, `docs/architecture/architecture.png` (copied as `public/images/amaru/architecture.webp`, 3000px) |
+| Amaru at a glance (counts) | `amaru/index` | Counted at `116da53` from the Git tree: `docs/architecture/adr/` (status lines), `docs/product/FEATURE_CATALOG.md` (`AAA-000` IDs), `packages/contracts/` (OpenAPI `operationId`s and paths, `schemas/`, `fixtures/`, `proto/`), `*.go` and `*_test.go` line counts, `services/platform/internal/store/migrations/`, `docs/**/*.md`, `docs/validation/`, `.github/workflows/spike-m1-02.yml`. Recount on every snapshot update. |
 | Amaru terms | `amaru/get-started/terminology` | `docs/product/GLOSSARY.md` |
 | Amaru tools and checks | `amaru/get-started/build-from-source`, `contributing/development` | `docs/engineering/validation.md`, `Makefile` |
 | Why Amaru, the name, project history (website `/about`, not docs) | `app/(home)/about/page.tsx` | amaru `README.md`, `docs/product/PRD.md` §1, §2, §4, `docs/architecture/ARCHITECTURE.md`, ADR-0031; amaru-light `docs/migrating-from-v1.md` |

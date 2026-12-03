@@ -40,7 +40,30 @@ Milestones have no dates.
 | M9 | Cloud |
 | M10 | Plugin registry and distribution |
 
-Based on [README.md](https://github.com/amaru-oss/amaru/blob/main/README.md#product-surfaces), [docs/architecture/ROADMAP.md](https://github.com/amaru-oss/amaru/blob/main/docs/architecture/ROADMAP.md).
+## Target architecture
+
+<Callout type="warn" title="Planned, not built">
+  This diagram is the design Amaru is building towards, across all milestones. Most of what it
+  shows does not exist yet; the tables above give the status of each surface.
+</Callout>
+
+![The Amaru target architecture: experience, intelligence, orchestration, control plane, data, runtime and execution environment layers, an external ecosystem of AI providers and tools, and Cloud, Self-hosted and Hybrid deployment topologies](/images/amaru/architecture.webp)
+
+[Open the full-resolution original on GitHub](https://github.com/amaru-oss/amaru/blob/main/docs/architecture/architecture.png) (6177 × 3594 px).
+
+The diagram reads top to bottom, from the people using Amaru to the machines doing the work:
+
+| Layer | What it holds |
+| --- | --- |
+| Experience | Amaru Web, Amaru Desktop, APIs and SDKs: different clients, one Platform |
+| Intelligence and orchestration | Context-aware coordination of agents, and Workflows run as state machines |
+| Control plane | Identity, Projects and Work, Execution coordination, Artifacts, Reviews and Approvals, Policies |
+| Data | The Platform database, artifact storage, the event store and secrets |
+| Runtime and execution environments | Workers on Linux, Windows, macOS, GPUs and containers, with the tools each task needs |
+| External ecosystem | AI model providers, code and design tools, cloud services |
+| Deployment | Amaru Cloud, Amaru Self-hosted, or a hybrid of the two, on the same architecture |
+
+Based on [README.md](https://github.com/amaru-oss/amaru/blob/main/README.md#product-surfaces), [docs/architecture/ROADMAP.md](https://github.com/amaru-oss/amaru/blob/main/docs/architecture/ROADMAP.md), [docs/architecture/architecture.png](https://github.com/amaru-oss/amaru/blob/main/docs/architecture/architecture.png).
 
 ## Next steps
 
