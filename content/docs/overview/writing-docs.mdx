@@ -1,0 +1,110 @@
+---
+title: Writing the docs
+description: How this documentation is owned, organized and written, with page conventions, frontmatter budgets, MDX components and the checks every change must pass.
+---
+
+This page owns the rules for writing documentation on this site. `CONTRIBUTING.md` in the
+[website repository](https://github.com/amaru-oss/website) summarizes them and lists the commands.
+
+## Before you begin
+
+You need the website repository, Node.js 20.9 or newer and pnpm. Run `pnpm install` once.
+
+## Content ownership
+
+- **This website owns the published pages.** Every page is an MDX file under `content/docs/`.
+- **Each product repository is the source of truth for technical facts.** Commands, configuration
+  keys, defaults and status come from [amaru-light](https://github.com/amaru-oss/amaru-light) and
+  [amaru](https://github.com/amaru-oss/amaru), read from their `main` branch and checked against the
+  code. When a page and its repository disagree, the repository wins: fix the page.
+- **Document what exists.** Planned work appears only on status and roadmap pages, marked as planned.
+- Each product page links the files it is based on, so readers can check the latest version.
+
+There is no automatic synchronization. Each product has its own folder, so publishing from the
+product repositories later only has to write into `content/docs/<product>/`.
+
+## Structure
+
+<Files>
+  <Folder name="content/docs" defaultOpen>
+    <File name="index.mdx" />
+    <Folder name="overview" />
+    <Folder name="amaru-light" defaultOpen>
+      <File name="index.mdx" />
+      <Folder name="get-started" />
+      <Folder name="use" />
+      <Folder name="operate" />
+      <Folder name="reference" />
+      <Folder name="contributing" />
+    </Folder>
+    <Folder name="amaru" />
+  </Folder>
+</Files>
+
+- Each product is a tab (`"root": true` in its `meta.json`) with sections ordered by the reader's
+  journey: get started, use, operate, look things up, contribute.
+- At most two levels inside a product: `<product>/<section>/<page>.mdx`.
+- Every section has an `index.mdx` **hub** that links each of its pages in reading order.
+- The `meta.json` of each folder sets the sidebar order. Every page must be listed.
+- **One fact, one owner page.** Other pages summarize in a sentence or two and link to the owner.
+- **File and folder names are public URLs.** Choose them once; renaming a published page needs a
+  redirect.
+
+## Page conventions
+
+| Rule | Detail |
+| --- | --- |
+| Slug | Lowercase kebab-case, at most four words. Verb-object for how-tos (`claim-issues`), nouns for reference and concepts (`daemon-file`). No version numbers. |
+| `title` | At most 60 characters, unique, without a brand suffix: the site adds the product name. |
+| `description` | 120 to 155 characters, unique. It becomes the search-engine snippet. |
+| Skeleton | Purpose (1–3 sentences) → "Before you begin" (how-tos) → body → `## Next steps` (2–4 links with a reason each; nothing after it). |
+| Type | One kind of page: tutorial, how-to, reference or explanation. |
+| Headings | The title is the only H1. Body headings are H2 and H3. No "Overview" heading, no numbered headings, no hand-written contents lists. |
+| Links | Site pages by URL (`/docs/amaru-light/reference/cli`); anything outside the site by its full `https://` URL. Link fragments only to H2 and H3 headings. |
+| Sources | Product pages end their body with a "Based on" line that links the source files, before "Next steps". |
+
+## Terminology
+
+Use each project's own terms, as defined in its terminology page, and one term per concept:
+
+| Use | Not | Why |
+| --- | --- | --- |
+| Amaru Light | mini-amaru, Amaru Light v2 | `mini-amaru` was the name of version 1 |
+| ticket (Amaru Light) | task, job | The daemon's own record of one issue |
+| Step Execution (Amaru) | Task | Amaru's glossary retires *Task* |
+| Delivery loop (Amaru) | Autoloop | Amaru's glossary retires *Autoloop* |
+
+See [Amaru Light terminology](/docs/amaru-light/reference/terminology) and
+[Amaru terminology](/docs/amaru/get-started/terminology).
+
+## MDX components
+
+Available in every page without an import:
+
+| Component | Use |
+| --- | --- |
+| `<Callout type="warn" title="...">` | Notes and warnings; `type` is `info`, `warn` or `error` |
+| `<Cards>` and `<Card title href>` | Link cards |
+| `<Tabs items={[...]}>` and `<Tab value>` | Tabbed content |
+| `<Steps>` and `<Step>` | Numbered procedures |
+| `<Files>`, `<Folder name>`, `<File name>` | File trees |
+| `<Accordions>` and `<Accordion title>` | Collapsible sections |
+
+Code blocks are highlighted; ` ```yaml title="amaru.yaml" ` adds a file name. Images in `public/`
+open with zoom. To add a component, register it in `components/mdx.tsx`.
+
+In MDX, `<` and `{` outside code start JSX: put placeholders such as `<ticket>` in backticks, and
+write links as `[text](url)`, since `<https://...>` autolinks are not supported.
+
+## Checks
+
+```sh
+pnpm validate:links     # every internal link and #fragment resolves
+pnpm validate:content   # the conventions above
+pnpm check              # lint, typecheck, both validations and the build
+```
+
+## Next steps
+
+- [Compare the projects](/docs/overview/compare-projects): the context every page builds on.
+- [Amaru Light reference](/docs/amaru-light/reference): an example of a section hub and its pages.

@@ -1,40 +1,13 @@
 ---
 title: Amaru Light
-description: Amaru Light is a personal daemon that turns GitHub or Jira issues into pull requests, using Claude Code, Codex or IBM Bob.
+description: Amaru Light is a personal daemon that turns GitHub or Jira issues into pull requests with Claude Code, Codex or IBM Bob, and never merges them.
 ---
 
 Amaru Light is a personal daemon that turns GitHub issues, or Jira issues, into pull requests.
 It claims issues and works each one in a single agent CLI session (Claude Code, Codex or IBM Bob).
 It runs the project's checks, opens a pull request, then keeps fixing it from review feedback and
-CI until you merge it. **It never merges.**
-
-It is built for one person on a laptop, a home server or a cloud VM, not for a team.
-
-<Cards>
-  <Card title="Installation" href="/docs/amaru-light/installation">
-    Requirements, building from source, packages and the container image.
-  </Card>
-  <Card title="Getting started" href="/docs/amaru-light/getting-started">
-    Configure a daemon and a project, then run it.
-  </Card>
-  <Card title="How it works" href="/docs/amaru-light/concepts/how-it-works">
-    The ticket lifecycle, the result file and the checks.
-  </Card>
-  <Card title="Configuration" href="/docs/amaru-light/configuration/daemon">
-    The daemon file and the project file.
-  </Card>
-</Cards>
-
-## Facts
-
-| | |
-| --- | --- |
-| Repository | [amaru-oss/amaru-light](https://github.com/amaru-oss/amaru-light) |
-| Language | Rust (toolchain pinned in `rust-toolchain.toml`) |
-| Version | `0.1.0` (`Cargo.toml`) |
-| Binaries | `amaru` (the daemon and CLI) and `amaru-guard` (the prompt guard) |
-| Container image | `ghcr.io/amaru-oss/amaru-light` (`amd64`, `arm64`) |
-| License | Apache-2.0 |
+CI until you merge it. **It never merges.** It is built for one person on a laptop, a home server
+or a cloud VM, not for a team.
 
 <Callout type="warn" title="Safety">
   Worktrees separate changes, but they are not a sandbox. The agent and the checks run with the
@@ -42,4 +15,25 @@ It is built for one person on a laptop, a home server or a cloud VM, not for a t
   that can only reach the repositories it works on.
 </Callout>
 
-Source: [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md), [docs/design.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/design.md).
+## Choose your path
+
+| You want to… | Go to |
+| --- | --- |
+| Try it on your own repository | [Get started](/docs/amaru-light/get-started) |
+| Decide which issues it works on, guide it, handle reviews | [Use](/docs/amaru-light/use) |
+| Run it for real: GitHub access, containers, the web interface, safety | [Operate](/docs/amaru-light/operate) |
+| Look up a command, a setting or a term | [Reference](/docs/amaru-light/reference) |
+| Change Amaru Light itself | [Contributing](/docs/amaru-light/contributing) |
+
+## Which version am I reading?
+
+These pages describe the `main` branch of
+[amaru-oss/amaru-light](https://github.com/amaru-oss/amaru-light) at commit `b385122`
+(2026-12-03). The crate version is `0.1.0` and no release has been tagged yet.
+
+| | |
+| --- | --- |
+| Language | Rust (toolchain pinned in `rust-toolchain.toml`) |
+| Binaries | `amaru` (the daemon and CLI) and `amaru-guard` (the prompt guard) |
+| Container image | `ghcr.io/amaru-oss/amaru-light` (`amd64`, `arm64`) |
+| License | Apache-2.0 |

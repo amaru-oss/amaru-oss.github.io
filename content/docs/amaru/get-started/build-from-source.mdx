@@ -1,0 +1,63 @@
+---
+title: Build from source
+description: Clone the Amaru repository, install the tools its checks need, run make check, and try the partial amaru serve Platform binary on Linux.
+---
+
+There is no ready-to-install release of Amaru. This page is for exploring the code: running the
+repository's checks and the partial `amaru` binary.
+
+## Before you begin
+
+| Tool | Needed for |
+| --- | --- |
+| Git | Everything. On Windows, clone with symlinks enabled. |
+| Go 1.27 or newer (or Go 1.21+ with `GOTOOLCHAIN=auto`, which downloads 1.27) | All Go targets |
+| `buf` (verified with 1.69.0) | `make contracts-proto` |
+| Node.js 22.18 or newer and pnpm | `make contracts-ts` and `make sdk-ts` |
+| PostgreSQL 16 or newer | `make platform-test-pg` and `amaru serve` |
+
+```sh
+git clone -c core.symlinks=true https://github.com/amaru-oss/amaru.git
+```
+
+## Run the checks
+
+```sh
+make check        # every check below, except the PostgreSQL tests
+make docs-check   # documentation checks only
+```
+
+`make check` runs `fmt`, `vet`, `test`, `docs-check`, the spike checks, `contracts-test`,
+`contracts-proto`, `contracts-ts`, `sdk-ts` and `platform-test`, so it needs every tool in the
+table except PostgreSQL. Each target is described in
+[Development](/docs/amaru/contributing/development#make-targets).
+
+## The `amaru` binary (Linux)
+
+`services/platform/cmd/amaru` implements `amaru serve` and `amaru open` on Linux; other
+platforms exit with a static message. From `services/platform`:
+
+```sh
+go build -o /tmp/amaru ./cmd/amaru
+AMARU_DATABASE_URL='postgres://amaru@127.0.0.1:5432/amaru' /tmp/amaru serve
+```
+
+- `amaru serve` runs the compact Platform in the foreground. It reads one setting,
+  `AMARU_DATABASE_URL`, a PostgreSQL 16 or newer connection string, and never prints or logs it.
+- `amaru open`, in a Linux desktop session with `xdg-open`, hands a single-use launch URL to the
+  default browser. It requires a running Instance.
+
+<Callout type="error" title="Not production-ready">
+  There is no bundled PostgreSQL child, messaging/outbox or Execution stage, so Steps accepted over
+  the API stay queued. This is not the Amaru Light `amaru serve`; see
+  [Compare the projects](/docs/overview/compare-projects#the-amaru-name-collision).
+</Callout>
+
+Based on [README.md](https://github.com/amaru-oss/amaru/blob/main/README.md#getting-started),
+[docs/engineering/validation.md](https://github.com/amaru-oss/amaru/blob/main/docs/engineering/validation.md) and
+[services/platform/README.md](https://github.com/amaru-oss/amaru/blob/main/services/platform/README.md).
+
+## Next steps
+
+- [Platform core](/docs/amaru/architecture/platform-core): what the binary contains, and its limits.
+- [Development](/docs/amaru/contributing/development): conventions before you change anything.

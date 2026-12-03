@@ -1,6 +1,6 @@
 ---
 title: CLI reference
-description: Every amaru command of Amaru Light, from serve, claim and drain to status, guide, clean and doctor.
+description: Every amaru command of Amaru Light with its options, from serve, claim and drain to status, guide, publish, clean and doctor.
 ---
 
 All commands take the global `-c`/`--config` option (default `amaru.yaml`). Ticket IDs are
@@ -28,4 +28,9 @@ amaru -c amaru.yaml status --ticket 7   # one ticket's events
 amaru -c amaru.yaml guide 7 "skip the docs build; it needs network"
 ```
 
-Source: [src/bin/amaru.rs](https://github.com/amaru-oss/amaru-light/blob/main/src/bin/amaru.rs), [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md#quick-start).
+Based on [src/bin/amaru.rs](https://github.com/amaru-oss/amaru-light/blob/main/src/bin/amaru.rs), [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md#quick-start).
+
+## Next steps
+
+- [Daemon file](/docs/amaru-light/reference/daemon-file): the settings `-c` points at.
+- [Steer tickets](/docs/amaru-light/use/steer-tickets): when to use guide, skip-checks and publish.

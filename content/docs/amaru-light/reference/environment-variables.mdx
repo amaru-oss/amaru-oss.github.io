@@ -1,0 +1,30 @@
+---
+title: Environment variables
+description: Every environment variable Amaru Light, its agent CLIs and the prompt guard read, with what each one is for and where it is set.
+---
+
+Secrets and machine-specific paths come from the environment, not from the settings files. Set them
+in the daemon's environment (for example `-e GH_TOKEN` on `podman run`) unless noted.
+
+| Variable | Read by | Purpose |
+| --- | --- | --- |
+| `GH_TOKEN` | `gh` | The bot account's GitHub token. See [GitHub access](/docs/amaru-light/operate/github-access#the-token). |
+| `AMARU_WEB_TOKEN` | daemon | Token required by the web interface and its API. See [Web interface](/docs/amaru-light/operate/web-interface#secure-access). |
+| `JIRA_TOKEN` | daemon | Default variable for a Jira personal access token; another name can be set with `jira.token_env`. |
+| `ANTHROPIC_API_KEY` | Claude Code | API key, as an alternative to signing in. |
+| `BOB_API_KEY` | IBM Bob | API key for `bob run`. |
+| `BOB_SHELL_MODEL_TIER` | IBM Bob | Set by the daemon from the agent's `model`. |
+| `CLAUDE_CONFIG_DIR`, `CODEX_HOME` | daemon, CLIs | Where an agent's `instructions` file is copied, instead of `~/.claude` or `~/.codex`. |
+| `NPM_CONFIG_PREFIX` | npm | Where the web page's **Install** button installs agent CLIs; `~/.local` by default. |
+| `AMARU_RIPWIRE_SKILLS` | container entrypoint | `0` skips activating the ripwire skills at start. |
+| `XDG_CACHE_HOME` | `amaru-guard` | The model cache is `$XDG_CACHE_HOME/amaru-guard`, or `~/.cache/amaru-guard`. |
+| `HF_TOKEN` | `amaru-guard` | Hugging Face token, when the model download needs one. |
+| `ORT_DYLIB_PATH` | `amaru-guard` | Path to `libonnxruntime.so` for a guard built with `load-dynamic`. |
+
+Based on [docs/configuration.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/configuration.md), [docs/prompt-guard.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/prompt-guard.md)
+and [docs/web-ui.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/web-ui.md).
+
+## Next steps
+
+- [Daemon file](/docs/amaru-light/reference/daemon-file): the settings that sit next to these.
+- [Run in a container](/docs/amaru-light/operate/run-in-container): passing variables to the container.

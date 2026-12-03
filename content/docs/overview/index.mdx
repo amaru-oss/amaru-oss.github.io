@@ -1,24 +1,32 @@
 ---
 title: Overview
-description: An introduction to the Amaru ecosystem and the projects documented on this site.
+description: What Amaru is, which projects make up the ecosystem, their status and licenses, and which project fits what you want to do with AI agents.
 ---
 
 Amaru is a family of projects for engineering work with AI agents. They share one idea: agents
-carry out delegated work, and the engineer stays in control of what is accepted.
-
-This site documents two projects, each with its own repository, language, license and maturity:
+carry out delegated work, and the engineer stays in control of what is accepted. This site
+documents two of them, each with its own repository, language, license and maturity.
 
 | Project | What it is | Status | License |
 | --- | --- | --- | --- |
-| [Amaru Light](/docs/amaru-light) | A personal daemon that turns GitHub issues, or Jira issues, into pull requests with agent CLIs. | Usable; crate version `0.1.0`, no tagged release yet | Apache-2.0 |
-| [Amaru](/docs/amaru) | An engineering execution platform that coordinates humans, AI agents, tools and workflows. | Foundation stage; no release yet | Amaru Community License 1.0 (source-available, fair-code) |
+| [Amaru Light](/docs/amaru-light) | A personal daemon that turns GitHub issues, or Jira issues, into pull requests with agent CLIs. | Usable; crate version `0.1.0`, no tagged release | Apache-2.0 |
+| [Amaru](/docs/amaru) | An engineering execution platform that coordinates humans, AI agents, tools and workflows. | Foundation stage; no release | Amaru Community License 1.0 (source-available, fair-code) |
 
 <Callout title="Separate codebases">
-  Amaru Light and Amaru are independent projects. One is not a packaged edition of the other, and they
-  do not share code or configuration. Read each project's documentation on its own terms.
+  Amaru Light and Amaru are independent projects. One is not an edition of the other, and they
+  share no code or configuration. Read each project's documentation on its own terms.
 </Callout>
 
-## Where to go next
+## Is this for you?
 
-- [Ecosystem](/docs/overview/ecosystem) compares the two projects side by side.
-- [How these docs are maintained](/docs/overview/contributing-docs) explains where documentation lives and how to change it.
+- **You want an agent to work through your issue backlog on your own machine.** Amaru Light does
+  that today, for one person.
+- **You are interested in coordinating agents, tools and approvals across a team's software
+  lifecycle.** That is the goal of Amaru, which is still being built; follow its
+  [status and roadmap](/docs/amaru/get-started/status-and-roadmap).
+
+## In this section
+
+1. [Compare the projects](/docs/overview/compare-projects): purpose, audience, state, shared ideas
+   and the name collision between their binaries.
+2. [Writing the docs](/docs/overview/writing-docs): content ownership and page conventions.

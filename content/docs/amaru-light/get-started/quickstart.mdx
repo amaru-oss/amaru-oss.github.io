@@ -1,0 +1,75 @@
+---
+title: Quickstart
+description: Configure an Amaru Light daemon and one project from the examples, check the setup with amaru doctor, and start serving GitHub issues in a few commands.
+---
+
+This quickstart takes a built `amaru` binary to a running daemon that claims issues from one
+repository.
+
+## Before you begin
+
+- Everything in [Install](/docs/amaru-light/get-started/install#before-you-begin), including a
+  signed-in agent CLI and `amaru-guard` on `PATH`.
+- A repository where the bot can push, directly or through a fork, and an issue label for the daemon
+  to pick up (`amaru` in the example).
+
+<Steps>
+  <Step>
+    ### Build the binary
+
+    ```sh
+    make install     # target/release/amaru
+    ```
+  </Step>
+  <Step>
+    ### Copy the example settings
+
+    ```sh
+    mkdir -p ~/amaru && cp examples/*.yaml ~/amaru/
+    mv ~/amaru/daemon.yaml ~/amaru/amaru.yaml
+    ```
+
+    - In `~/amaru/amaru.yaml`, the [daemon file](/docs/amaru-light/reference/daemon-file), set the
+      agent: Claude Code, Codex or IBM Bob.
+    - In `~/amaru/project.yaml`, the [project file](/docs/amaru-light/reference/project-file), set
+      the repository, fork, intake, agent, checks and review.
+  </Step>
+  <Step>
+    ### Provide the bot's token
+
+    ```sh
+    export GH_TOKEN=...   # the bot account's token
+    ```
+  </Step>
+  <Step>
+    ### Check the setup
+
+    ```sh
+    target/release/amaru -c ~/amaru/amaru.yaml doctor
+    ```
+
+    `doctor` loads both files and checks Git, `gh auth status` and each agent CLI, including
+    whether it is signed in. Run it after every change to the settings.
+  </Step>
+  <Step>
+    ### Serve
+
+    ```sh
+    target/release/amaru -c ~/amaru/amaru.yaml serve
+    ```
+
+    The daemon claims issues that match the project's intake, and serves its
+    [web interface](/docs/amaru-light/operate/web-interface) at `http://127.0.0.1:8765`.
+  </Step>
+</Steps>
+
+Label an issue `amaru` and watch it in the web interface, or with
+`amaru -c ~/amaru/amaru.yaml status`.
+
+Based on [README.md – Quick start](https://github.com/amaru-oss/amaru-light/blob/main/README.md#quick-start) and
+[examples/](https://github.com/amaru-oss/amaru-light/blob/main/examples).
+
+## Next steps
+
+- [How it works](/docs/amaru-light/get-started/how-it-works): what happens to the issue you labelled.
+- [Claim issues](/docs/amaru-light/use/claim-issues): the other ways to give it work.

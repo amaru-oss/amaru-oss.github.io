@@ -1,1 +1,1 @@
-{ "pages": ["overview", "platform", "contracts"] }
+{ "title": "Architecture", "pages": ["building-blocks", "platform-core", "contracts-and-sdk"] }

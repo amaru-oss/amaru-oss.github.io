@@ -29,7 +29,8 @@ pnpm dev          # http://localhost:3000
 | `pnpm lint` | ESLint (`eslint-config-next`). |
 | `pnpm typecheck` | Generate route types and run `tsc --noEmit`. |
 | `pnpm validate:links` | Check every internal link and `#anchor` in `content/docs`. |
-| `pnpm check` | All of the above: lint, typecheck, links and build. |
+| `pnpm validate:content` | Check page conventions: title and description lengths, uniqueness, hubs, `meta.json` lists, `## Next steps`, headings. |
+| `pnpm check` | All of the above: lint, typecheck, both validations and the build. |
 
 ## Environment
 
@@ -50,6 +51,8 @@ See `.env.example`.
 | `/docs/amaru/...` | Amaru documentation |
 | `/api/search` | Search index (Fumadocs built-in search) |
 | `/og/docs/.../image.png` | Generated Open Graph images |
+| `/llms.txt`, `/llms-full.txt` | Index and full text of the docs for LLMs and agents |
+| `/docs/....md` | Plain Markdown of one page (rewritten to `/llms.mdx/...`) |
 | `/sitemap.xml`, `/robots.txt` | SEO |
 
 ## Project structure
@@ -60,6 +63,7 @@ app/
   docs/              docs layout and the [[...slug]] page
   api/search/        search endpoint
   og/docs/           Open Graph images
+  llms.txt/ llms-full.txt/ llms.mdx/   Markdown for LLMs and agents
   layout.tsx         root layout, RootProvider, site metadata
   sitemap.ts robots.ts
 components/mdx.tsx   MDX components available in every page
@@ -69,12 +73,16 @@ lib/
   source.ts          content collection and Fumadocs loader
   layout.shared.tsx  header and navigation shared by all layouts
 scripts/
-  validate-links.mts internal link checker
+  validate-links.mts    internal link checker
+  validate-content.mts  page convention checker
+docs-internal/       maintainer notes, not published (sources, snapshots, hand-offs)
 ```
 
 ## Writing documentation
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Where each page's facts come from, and the product
+documentation issues found while writing them, are in
+[docs-internal/sources-and-handoffs.md](docs-internal/sources-and-handoffs.md).
 
 ## Deployment
 

@@ -1,0 +1,64 @@
+---
+title: Building blocks
+description: The building blocks of Amaru, namely the Platform, Workers, clients and versioned contracts, and how its repository of docs and code is laid out.
+---
+
+Amaru separates one Platform that owns all state from the Workers that run Steps and the clients
+that show them. The full proposal, including what is not built yet, is in
+[docs/architecture/ARCHITECTURE.md](https://github.com/amaru-oss/amaru/blob/main/docs/architecture/ARCHITECTURE.md), with a diagram at
+[docs/architecture/architecture.png](https://github.com/amaru-oss/amaru/blob/main/docs/architecture/architecture.png). Significant decisions
+are recorded as ADRs in [docs/architecture/adr/](https://github.com/amaru-oss/amaru/blob/main/docs/architecture/adr).
+
+## The blocks
+
+- **Platform.** The deployable system: domain model, API contracts, policies and execution
+  coordination. Cloud and Self-hosted are deployments of this same Platform.
+- **Workers.** Run Steps in local or remote Execution Environments.
+- **Clients.** Amaru Web, and later Amaru Desktop. Clients never own execution state.
+- **Contracts.** The versioned, UI-agnostic contract between the Platform and its clients, Workers
+  and plugins. See [Contracts and SDK](/docs/amaru/architecture/contracts-and-sdk).
+
+## Repository layout
+
+<Files>
+  <Folder name="amaru" defaultOpen>
+    <Folder name="docs">
+      <Folder name="product" />
+      <Folder name="architecture" />
+      <Folder name="engineering" />
+      <Folder name="security" />
+    </Folder>
+    <Folder name="packages">
+      <Folder name="contracts" />
+      <Folder name="sdk" />
+    </Folder>
+    <Folder name="services">
+      <Folder name="platform" />
+    </Folder>
+    <Folder name="spikes" />
+    <Folder name="tools">
+      <Folder name="doccheck" />
+    </Folder>
+  </Folder>
+</Files>
+
+| Path | Content |
+| --- | --- |
+| `docs/product/` | PRD, feature catalog, non-functional requirements, glossary |
+| `docs/architecture/` | Architecture hub and views, roadmap, work packages, decisions (`adr/`), open questions |
+| `docs/engineering/` | Conventions, repository layout, validation, agent instructions |
+| `docs/legal/` | Contributor License Agreement signatures |
+| `docs/security/` | Security model |
+| `docs/validation/` | Recorded validation evidence per milestone |
+| `packages/contracts/` | Versioned API, event, Provider and Worker contracts (OpenAPI, JSON Schema, Protobuf) |
+| `packages/sdk/` | TypeScript SDK generated from the OpenAPI contract, with an event-stream client |
+| `services/platform/` | The partial Platform core (Go) |
+| `spikes/` | M1 validation spikes |
+| `tools/doccheck/` | Offline documentation checker (Go, standard library only) |
+
+Based on [README.md](https://github.com/amaru-oss/amaru/blob/main/README.md#repository-layout).
+
+## Next steps
+
+- [Platform core](/docs/amaru/architecture/platform-core): what `services/platform` holds today.
+- [Contracts and SDK](/docs/amaru/architecture/contracts-and-sdk): the interfaces between the blocks.

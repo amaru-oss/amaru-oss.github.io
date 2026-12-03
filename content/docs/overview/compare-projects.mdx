@@ -1,0 +1,45 @@
+---
+title: Compare Amaru Light and Amaru
+description: Amaru Light and Amaru side by side, covering purpose, audience, language, state and license, plus the ideas they share and the amaru binary name collision.
+---
+
+Amaru Light and Amaru solve related problems in different ways and at different stages. This page
+puts them side by side so you can tell which one you need.
+
+## At a glance
+
+| | Amaru Light | Amaru |
+| --- | --- | --- |
+| Repository | [amaru-oss/amaru-light](https://github.com/amaru-oss/amaru-light) | [amaru-oss/amaru](https://github.com/amaru-oss/amaru) |
+| Purpose | Turn GitHub or Jira issues into pull requests, one agent CLI session per ticket | Coordinate humans, AI agents, tools, workflows and execution environments across the software development lifecycle |
+| Audience | One person, on a laptop, a home server or a cloud VM; not a team | Individual engineers working with AI agents first; team leads, self-host operators and plugin authors later |
+| Language | Rust | Go and TypeScript |
+| State | One binary with a built-in web interface, using SQLite | A Platform core under development, using PostgreSQL |
+| Status | Usable daemon, version `0.1.0` | Milestone M3 (Platform core) in progress; no release |
+| License | Apache-2.0 | Amaru Community License 1.0 (fair-code, not OSI-approved open source) |
+
+## Shared ideas
+
+- **The human decides.** Amaru Light never merges a pull request; you do. Amaru requires explicit,
+  recorded human authorization for consequential actions.
+- **Isolated work.** Amaru Light gives each ticket its own Git worktree. Amaru's worktree provider
+  creates one Git worktree per Work Item.
+- **Integrate, don't replace.** Both work with Git, GitHub and existing tools rather than replacing
+  them.
+
+## The `amaru` name collision
+
+Both projects build a binary named `amaru`, and both have an `amaru serve` command, but the commands
+are unrelated:
+
+| | Amaru Light | Amaru |
+| --- | --- | --- |
+| `amaru serve` | Runs the daemon: claims issues and serves the web interface | Runs the compact Platform in the foreground (Linux, PostgreSQL) |
+| Settings | `amaru.yaml` and project files, via `-c` | `AMARU_DATABASE_URL` |
+
+When these docs show an `amaru` command, it belongs to the product whose tab you are reading.
+
+## Next steps
+
+- [Amaru Light quickstart](/docs/amaru-light/get-started/quickstart): run the daemon on your issues.
+- [Amaru status and roadmap](/docs/amaru/get-started/status-and-roadmap): see what exists and what is planned.

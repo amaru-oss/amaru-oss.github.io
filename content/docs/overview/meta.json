@@ -3,5 +3,5 @@
   "description": "The Amaru ecosystem",
   "icon": "Compass",
   "root": true,
-  "pages": ["index", "ecosystem", "contributing-docs"]
+  "pages": ["index", "compare-projects", "writing-docs"]
 }

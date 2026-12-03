@@ -1,114 +1,46 @@
 # Contributing to the documentation
 
-## Content ownership
+The rules for writing pages are published on the site itself, at
+[`/docs/overview/writing-docs`](content/docs/overview/writing-docs.mdx). This file summarizes them
+and lists the mechanics.
 
-- **This repository owns the published pages.** Every documentation page is an MDX file under
-  `content/docs/`.
-- **The product repositories are the source of truth for technical facts.** Commands,
-  configuration keys, defaults and status come from
-  [amaru-light](https://github.com/amaru-oss/amaru-light) and
-  [amaru](https://github.com/amaru-oss/amaru). Do not document anything those repositories do not
-  support. When a page and the product repository disagree, the repository wins; fix the page.
-- End product pages with a `Source:` line that links to the files the page is based on.
+## In short
 
-There is no automatic synchronization. Each product has its own folder, so publishing from the
-product repositories later only has to write into `content/docs/<product>/`.
-
-## Layout
-
-```text
-content/docs/
-  index.mdx          /docs
-  meta.json          order of the top-level areas
-  overview/          tab "Overview"     → /docs/overview/...
-  amaru-light/       tab "Amaru Light"  → /docs/amaru-light/...
-  amaru/             tab "Amaru"        → /docs/amaru/...
-```
-
-A file's path is its URL: `content/docs/amaru-light/guides/jira.mdx` is
-`/docs/amaru-light/guides/jira`, and `index.mdx` is the folder's own page.
-
-Each top-level folder has `"root": true` in its `meta.json`. That makes it a tab in the sidebar
-with its own navigation tree.
+- **This repository owns the published pages**; the product repositories
+  ([amaru-light](https://github.com/amaru-oss/amaru-light), [amaru](https://github.com/amaru-oss/amaru))
+  own the technical facts. Document only what their `main` branch implements; planned work appears
+  only on status and roadmap pages. When a page and its repository disagree, fix the page.
+- **No synchronization.** Facts are copied into MDX by hand; the build never reads the product
+  repositories.
+- **Structure:** each product is a tab with reader-task sections (`get-started`, `use`, `operate`,
+  `reference`, `contributing` for Amaru Light; `get-started`, `architecture`, `contributing` for
+  Amaru). Each section has an `index.mdx` hub that links every page; its `meta.json` sets the order.
+- **Each page:** `title` at most 60 characters, `description` 120–155 characters, both unique; a
+  short purpose; "Before you begin" for how-tos; a "Based on" line with the source files; and
+  `## Next steps` last.
+- **One fact, one owner page.** Others link to it.
 
 ## Adding a page
 
-1. Create an `.mdx` file in the right folder.
-2. Add frontmatter. `title` and `description` are **required**; the build fails without a
-   description. Descriptions become the page's meta description, so make each one specific.
+1. Create `content/docs/<product>/<section>/<slug>.mdx` with `title` and `description` frontmatter.
+   A file's path is its URL.
+2. Add the slug to the section's `meta.json` `pages`, and link it from the section's `index.mdx`.
+3. Run the checks below.
 
-   ```mdx
-   ---
-   title: Jira tickets
-   description: Use Amaru Light with Jira issues while the code and pull requests stay on GitHub.
-   ---
-   ```
+## Components and MDX
 
-   Optional: `icon` (a [Lucide](https://lucide.dev/icons) icon name) and `full: true` (full-width
-   page without a table of contents).
-3. If the folder's `meta.json` has a `pages` list, add the file name (without extension). Folders
-   without a `meta.json` list their pages alphabetically.
-4. Run `pnpm validate:links` and `pnpm build`.
+The components available in every page are listed on the writing page and registered in
+`components/mdx.tsx`. In MDX, put placeholders such as `<ticket>` in backticks and write links as
+`[text](url)`.
 
-Start headings at `##`; the page title is the `h1`.
-
-## `meta.json`
-
-```json
-{
-  "title": "Amaru Light",
-  "description": "Shown under the tab name",
-  "icon": "Feather",
-  "root": true,
-  "pages": ["index", "getting-started", "---Guides---", "...guides", "troubleshooting"]
-}
-```
-
-| Entry | Meaning |
-| --- | --- |
-| `"name"` | A page (`name.mdx`) or folder (`name/`) |
-| `"---Label---"` | A separator with a label |
-| `"...folder"` | Insert the folder's items in place, without a folder level |
-| `"..."` | All remaining pages, alphabetically |
-| `"!name"` | Exclude a page from `...` |
-
-Reference: [Fumadocs page conventions](https://fumadocs.dev/docs/page-conventions).
-
-## Links
-
-- Link to other pages by URL (`/docs/amaru-light/web-ui`) or by relative file path
-  (`./web-ui.mdx`); both are resolved and checked.
-- `pnpm validate:links` fails on links to pages or `#anchors` that do not exist.
-
-## MDX components
-
-Available in every page without an import (see `components/mdx.tsx`):
-
-| Component | Use |
-| --- | --- |
-| `<Callout type="warn" title="...">` | Notes and warnings (`type`: `info`, `warn` or `error`) |
-| `<Cards>` / `<Card title href>` | Link cards |
-| `<Tabs items={[...]}>` / `<Tab value>` | Tabbed content |
-| `<Steps>` / `<Step>` | Numbered procedures |
-| `<Files>` / `<Folder name>` / `<File name>` | File trees |
-| `<Accordions>` / `<Accordion title>` | Collapsible sections |
-| Code blocks | Syntax highlighting; ` ```yaml title="amaru.yaml" ` adds a file name |
-| Images | `![alt](/path.png)` with zoom; put files in `public/` |
-| Tables | GitHub-flavored Markdown tables |
-
-To add a component, import it in `components/mdx.tsx` and add it to the returned object. Prefer
-the [Fumadocs UI components](https://fumadocs.dev/docs/ui/components) before writing a new one.
-
-MDX caveats: `<` and `{` outside code are parsed as JSX. Wrap placeholders such as `<ticket>` in
-backticks, and write links as `[text](url)`, since `<https://...>` autolinks are not supported.
-
-## Product names and URLs
-
-Product names, descriptions and repository URLs live in `lib/site.ts`. The header, the landing
-page and page metadata read them from there, so change names in one place.
+Product names, descriptions and repository URLs live in `lib/site.ts`.
 
 ## Before opening a pull request
 
 ```sh
-pnpm check   # lint, typecheck, validate:links, build
+pnpm check   # lint, typecheck, validate:links, validate:content, build
 ```
+
+Record any inaccuracy you find in a product repository's own docs in
+[docs-internal/sources-and-handoffs.md](docs-internal/sources-and-handoffs.md); fix the product
+repository through its own pull request, not here.
