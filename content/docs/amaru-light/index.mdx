@@ -1,0 +1,45 @@
+---
+title: Amaru Light
+description: Amaru Light is a personal daemon that turns GitHub or Jira issues into pull requests, using Claude Code, Codex or IBM Bob.
+---
+
+Amaru Light is a personal daemon that turns GitHub issues, or Jira issues, into pull requests.
+It claims issues and works each one in a single agent CLI session (Claude Code, Codex or IBM Bob).
+It runs the project's checks, opens a pull request, then keeps fixing it from review feedback and
+CI until you merge it. **It never merges.**
+
+It is built for one person on a laptop, a home server or a cloud VM, not for a team.
+
+<Cards>
+  <Card title="Installation" href="/docs/amaru-light/installation">
+    Requirements, building from source, packages and the container image.
+  </Card>
+  <Card title="Getting started" href="/docs/amaru-light/getting-started">
+    Configure a daemon and a project, then run it.
+  </Card>
+  <Card title="How it works" href="/docs/amaru-light/concepts/how-it-works">
+    The ticket lifecycle, the result file and the checks.
+  </Card>
+  <Card title="Configuration" href="/docs/amaru-light/configuration/daemon">
+    The daemon file and the project file.
+  </Card>
+</Cards>
+
+## Facts
+
+| | |
+| --- | --- |
+| Repository | [amaru-oss/amaru-light](https://github.com/amaru-oss/amaru-light) |
+| Language | Rust (toolchain pinned in `rust-toolchain.toml`) |
+| Version | `0.1.0` (`Cargo.toml`) |
+| Binaries | `amaru` (the daemon and CLI) and `amaru-guard` (the prompt guard) |
+| Container image | `ghcr.io/amaru-oss/amaru-light` (`amd64`, `arm64`) |
+| License | Apache-2.0 |
+
+<Callout type="warn" title="Safety">
+  Worktrees separate changes, but they are not a sandbox. The agent and the checks run with the
+  daemon user's permissions and environment. Run the daemon in a container or a VM, with a bot token
+  that can only reach the repositories it works on.
+</Callout>
+
+Source: [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md), [docs/design.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/design.md).

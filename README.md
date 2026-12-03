@@ -1,1 +1,82 @@
-# website
+# Amaru website
+
+The website and documentation portal of the Amaru ecosystem: a small landing page at `/` and the
+documentation for [Amaru Light](https://github.com/amaru-oss/amaru-light) and
+[Amaru](https://github.com/amaru-oss/amaru) at `/docs`.
+
+Built with [Next.js](https://nextjs.org) (App Router), [Fumadocs](https://fumadocs.dev) and
+Tailwind CSS v4, using the default Fumadocs UI.
+
+## Requirements
+
+- Node.js 20.9 or newer
+- pnpm (the version is pinned in `package.json` under `packageManager`)
+
+## Run locally
+
+```sh
+pnpm install
+pnpm dev          # http://localhost:3000
+```
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `pnpm dev` | Start the development server. |
+| `pnpm build` | Production build. Compiles every MDX page and fails on invalid MDX or frontmatter. |
+| `pnpm start` | Serve the production build. |
+| `pnpm lint` | ESLint (`eslint-config-next`). |
+| `pnpm typecheck` | Generate route types and run `tsc --noEmit`. |
+| `pnpm validate:links` | Check every internal link and `#anchor` in `content/docs`. |
+| `pnpm check` | All of the above: lint, typecheck, links and build. |
+
+## Environment
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | Canonical origin, used for `metadataBase`, canonical URLs, Open Graph, `sitemap.xml` and `robots.txt`. Set it in production. |
+
+See `.env.example`.
+
+## Routes
+
+| Route | Content |
+| --- | --- |
+| `/` | Landing page (`app/(home)`) |
+| `/docs` | Documentation landing page |
+| `/docs/overview/...` | Ecosystem overview |
+| `/docs/amaru-light/...` | Amaru Light documentation |
+| `/docs/amaru/...` | Amaru documentation |
+| `/api/search` | Search index (Fumadocs built-in search) |
+| `/og/docs/.../image.png` | Generated Open Graph images |
+| `/sitemap.xml`, `/robots.txt` | SEO |
+
+## Project structure
+
+```text
+app/
+  (home)/            landing page and its layout
+  docs/              docs layout and the [[...slug]] page
+  api/search/        search endpoint
+  og/docs/           Open Graph images
+  layout.tsx         root layout, RootProvider, site metadata
+  sitemap.ts robots.ts
+components/mdx.tsx   MDX components available in every page
+content/docs/        documentation content (MDX + meta.json)
+lib/
+  site.ts            site URL, names, product registry
+  source.ts          content collection and Fumadocs loader
+  layout.shared.tsx  header and navigation shared by all layouts
+scripts/
+  validate-links.mts internal link checker
+```
+
+## Writing documentation
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Deployment
+
+A standard Next.js server build (`pnpm build && pnpm start`), for example on Vercel. Search runs
+in the app at `/api/search`; no external search service is needed.

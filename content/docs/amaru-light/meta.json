@@ -1,0 +1,22 @@
+{
+  "title": "Amaru Light",
+  "description": "Issues to pull requests with agent CLIs",
+  "icon": "Feather",
+  "root": true,
+  "pages": [
+    "index",
+    "installation",
+    "getting-started",
+    "---Concepts---",
+    "...concepts",
+    "---Guides---",
+    "...guides",
+    "web-ui",
+    "---Configuration---",
+    "...configuration",
+    "---Reference---",
+    "...reference",
+    "troubleshooting",
+    "development"
+  ]
+}

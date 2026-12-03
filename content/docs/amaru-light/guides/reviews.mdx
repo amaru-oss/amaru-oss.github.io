@@ -1,0 +1,32 @@
+---
+title: Reviews and CI
+description: How Amaru Light answers review feedback and CI failures on its pull requests, handles rebases, and runs optional self-review.
+---
+
+After the pull request is open, the daemon polls it. Review comments, reviews that request changes
+and failing CI start a new round in the same session, up to `review.max_rounds`.
+
+- Only feedback from the logins in `review.reviewers` reaches the agent. With an empty list, no
+  human feedback does. The bot's own comments are ignored.
+- The bot reacts to each review and comment it picks up (`review.reaction`, 👍 by default), so the
+  reviewer can see it is being addressed.
+- `review.fix_ci` (default `true`) treats failing CI check runs as feedback.
+
+## Rebases
+
+A pull request that conflicts with its base branch starts a round, as does a review that asks for a
+rebase. The agent rebases the branch onto the freshly fetched base and solves the conflicts; it
+never merges the base into the branch. The daemon then pushes with `--force-with-lease`. A rebase
+left unfinished, or a merge commit on the branch, blocks the ticket.
+
+## Self-review
+
+Optional per project, before the pull request opens:
+
+| `review.self` | Behaviour |
+| --- | --- |
+| `off` (default) | Only act on reviews received. |
+| `same_agent` | The working session reviews its own diff. |
+| `other_agent` | A fresh session of `review.reviewer_agent` reviews it. |
+
+Source: [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md#reviews), [docs/configuration.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/configuration.md#review).

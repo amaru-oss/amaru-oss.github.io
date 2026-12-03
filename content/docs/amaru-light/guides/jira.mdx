@@ -1,0 +1,40 @@
+---
+title: Jira tickets
+description: Use Amaru Light with Jira issues while the code and pull requests stay on GitHub.
+---
+
+A project can take its tickets from Jira instead of GitHub issues. The code and the pull requests
+stay on GitHub: the daemon reads the Jira issue, works on it in the GitHub repository and opens the
+pull request there. Review feedback and CI are handled as for GitHub issues.
+
+This fits projects such as Apache Camel, whose issues are on the ASF Jira (`CAMEL-12345`) and
+whose code is on GitHub (`apache/camel`).
+
+```yaml title="project.yaml"
+repo: apache/camel
+fork: my-bot/camel
+base_branch: main
+agent: claude
+
+jira:
+  url: https://issues.apache.org/jira
+  project: CAMEL
+  # token_env: JIRA_TOKEN
+  # jql: 'assignee = currentUser() AND labels = amaru'
+  # comment: true
+```
+
+```sh
+amaru -c amaru.yaml claim CAMEL-12345
+```
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `url` | required | The Jira server. |
+| `project` | required | The project key, for example `CAMEL`. |
+| `token_env` | `JIRA_TOKEN` | Environment variable with a personal access token. Without one, issues are read anonymously and nothing is posted. |
+| `user` | none | Sign in with this user name and the token as its password, instead of a bearer token. |
+| `jql` | none | Matching open issues are picked up by `amaru serve`. |
+| `comment` | `true` | Comment on the issue when work starts, stops or has a pull request. Only with a token. |
+
+Source: [docs/jira.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/jira.md).

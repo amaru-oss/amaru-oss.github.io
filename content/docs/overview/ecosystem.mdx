@@ -1,0 +1,31 @@
+---
+title: Ecosystem
+description: How Amaru Light and the Amaru platform compare, and what they have in common.
+---
+
+## At a glance
+
+| | Amaru Light | Amaru |
+| --- | --- | --- |
+| Repository | [amaru-oss/amaru-light](https://github.com/amaru-oss/amaru-light) | [amaru-oss/amaru](https://github.com/amaru-oss/amaru) |
+| Purpose | Turn GitHub or Jira issues into pull requests, one agent CLI session per ticket | Coordinate humans, AI agents, tools, workflows and execution environments across the software development lifecycle |
+| Audience | One person, on a laptop, a home server or a cloud VM; not a team | Individual engineers working with AI agents first; team leads, self-host operators and plugin authors later |
+| Language | Rust | Go and TypeScript |
+| State | A single binary with a built-in web interface, using SQLite | A Platform core under development, using PostgreSQL |
+| Status | Usable daemon, version `0.1.0` | Milestone M3 (Platform core) in progress; no release |
+| License | Apache-2.0 | Amaru Community License 1.0 (fair-code, not OSI-approved open source) |
+
+## Shared ideas
+
+Both projects describe the same principles in their own words:
+
+- **The human decides.** Amaru Light never merges a pull request; you do. Amaru requires explicit,
+  recorded human authorization for consequential actions.
+- **Isolated work.** Amaru Light gives each ticket its own Git worktree. Amaru plans one Git worktree
+  per Work Item.
+- **Integrate, don't replace.** Both work with Git, GitHub and existing tools rather than replacing them.
+
+## Choosing between them
+
+- To have an agent work through your issue backlog today, on your own machine, use **Amaru Light**.
+- **Amaru** is not ready to install. Follow its [status and roadmap](/docs/amaru/status-and-roadmap).

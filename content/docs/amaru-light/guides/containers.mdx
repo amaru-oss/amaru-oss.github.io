@@ -1,0 +1,32 @@
+---
+title: Containers
+description: Run Amaru Light from its container image, and derive a per-project image with your agent CLI and toolchain.
+---
+
+The base image (Fedora Minimal) contains `amaru`, Git, the GitHub CLI, common shell tools for the
+agents (`patch`, `rg`, `find`, `jq`, `which`, `ps`, `less`, `tar`, `gzip`,
+`unzip`) and [ripwire](https://github.com/redhat-et/ripwire), a code map tool. The entrypoint
+activates the ripwire skills for Claude Code and Codex at each start (`AMARU_RIPWIRE_SKILLS=0`
+skips it).
+
+By default the image runs `amaru --config /config/amaru.yaml serve`. Mount your settings at
+`/config` and a volume at `/data`, with `state_dir: /data`.
+
+To reach the web interface, listen on all interfaces inside the container and publish the port on
+the host's loopback:
+
+```yaml title="amaru.yaml"
+web:
+  listen: 0.0.0.0:8765
+```
+
+```sh
+podman run ... -p 127.0.0.1:8765:8765 ...
+```
+
+## A project image
+
+Derive one image per project with its agent CLI and build tools. The step-by-step guide is in
+[docs/building-project-containers.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/building-project-containers.md).
+
+Source: [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md#container-image), [docs/web-ui.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/web-ui.md).

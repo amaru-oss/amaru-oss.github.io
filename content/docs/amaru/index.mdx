@@ -1,0 +1,47 @@
+---
+title: Amaru
+description: Amaru is an engineering execution platform that coordinates humans, AI agents, tools and workflows while the engineer stays in control.
+---
+
+<Callout type="warn" title="No release yet">
+  Amaru is at the product foundation stage. Milestone M3 (Platform core) is in progress, and there
+  is no ready-to-install release. See [Status and roadmap](/docs/amaru/status-and-roadmap).
+</Callout>
+
+Amaru coordinates humans, AI agents, tools, knowledge, workflows and execution environments across
+the software development lifecycle. Humans set intent, scope, quality criteria and approval
+boundaries; agents carry out delegated work inside explicit policies; workflows coordinate
+multi-step activities; and every result, decision and piece of evidence stays observable and
+auditable.
+
+Amaru does not replace Git, GitHub, issue trackers, IDEs, CI or specialized engineering tools. It
+integrates with them and orchestrates work across them.
+
+> In Andean tradition the amaru is the serpent that crosses the worlds and carries water between
+> them; here it carries work between humans, AI agents, tools and environments, and the engineer
+> decides where it flows.
+
+## The problem
+
+Work delegated to AI agents and tools is scattered across terminals, chats, CI logs and scripts.
+There is rarely one record of what an agent was asked, with which context, what it changed and who
+accepted it. Permissions and approvals differ per tool, multi-step work is stitched together by
+hand and lost on a crash, and workflows get written against a single agent vendor.
+
+<Cards>
+  <Card title="Principles" href="/docs/amaru/concepts/principles" />
+  <Card title="Architecture" href="/docs/amaru/architecture/overview" />
+  <Card title="Getting started" href="/docs/amaru/getting-started" />
+  <Card title="Development" href="/docs/amaru/development" />
+</Cards>
+
+## Facts
+
+| | |
+| --- | --- |
+| Repository | [amaru-oss/amaru](https://github.com/amaru-oss/amaru) |
+| Languages | Go (Platform), TypeScript (SDK and contract tests) |
+| Intended users | Individual engineers working with AI agents first; team leads, self-host operators and plugin authors later |
+| License | Amaru Community License 1.0 (fair-code, source-available); contracts and SDKs Apache-2.0 |
+
+Source: [README.md](https://github.com/amaru-oss/amaru/blob/main/README.md).

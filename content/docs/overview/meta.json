@@ -1,0 +1,7 @@
+{
+  "title": "Overview",
+  "description": "The Amaru ecosystem",
+  "icon": "Compass",
+  "root": true,
+  "pages": ["index", "ecosystem", "contributing-docs"]
+}

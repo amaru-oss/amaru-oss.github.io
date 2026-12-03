@@ -1,0 +1,31 @@
+---
+title: CLI reference
+description: Every amaru command of Amaru Light, from serve, claim and drain to status, guide, clean and doctor.
+---
+
+All commands take the global `-c`/`--config` option (default `amaru.yaml`). Ticket IDs are
+the daemon's own numbers from `amaru status`.
+
+| Command | What it does |
+| --- | --- |
+| `serve` | Run the daemon: claim eligible issues and serve the web interface. |
+| `claim <issue> [--now] [--analyze] [--agent <name>]` | Queue one issue (`owner/name#42` or a Jira key). |
+| `drain <owner/name> --milestone <name>` | Work every open issue of a milestone, then exit. |
+| `status [--ticket <id>]` | List recent tickets, or every event of one ticket. |
+| `unblock <ticket>` | Let a blocked ticket continue. |
+| `guide <ticket> <text>` / `--file <path>` | Send directions to the agent's session. |
+| `skip-checks <ticket>` | Go on once as if the checks passed. |
+| `publish <ticket>` | Run the checks, push and open or update the pull request of a blocked ticket. |
+| `agent <ticket> <agent>` | Switch a ticket to another agent. |
+| `default-agent <owner/name> [agent]` | Set or reset the agent for a project's new tickets. |
+| `cancel <ticket>` | Cancel a ticket. |
+| `clean [--blocked] [--dry-run]` | Delete left-over worktrees now. |
+| `doctor` | Check the settings, Git, `gh auth status` and each agent CLI. |
+
+```sh
+amaru -c amaru.yaml status              # recent tickets
+amaru -c amaru.yaml status --ticket 7   # one ticket's events
+amaru -c amaru.yaml guide 7 "skip the docs build; it needs network"
+```
+
+Source: [src/bin/amaru.rs](https://github.com/amaru-oss/amaru-light/blob/main/src/bin/amaru.rs), [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md#quick-start).

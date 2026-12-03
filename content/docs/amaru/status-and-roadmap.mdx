@@ -1,0 +1,43 @@
+---
+title: Status and roadmap
+description: The current status of the Amaru platform, its product surfaces and the M0 to M10 milestone roadmap.
+---
+
+**Status: M3 Platform core in progress; no release yet.** M2 contracts and the generated SDK are
+merged, and parts of the Platform core have recorded local evidence. The Platform remains
+incomplete; Web, Desktop, Cloud and Self-hosted delivery are planned.
+
+## Product surfaces
+
+| Surface | What it is | Status |
+| --- | --- | --- |
+| **Amaru Platform** | The deployable system: domain model, API contracts, policies, execution coordination. | Partially implemented (M3) |
+| **Workers** | Run Steps in local or remote Execution Environments. | Embedded interface partially implemented (M3); remote execution planned (M5) |
+| **Amaru Web** | Browser client served by the Platform; the Local MVP client. | Proposed (M4) |
+| **Plugins** | TypeScript UI and logic, services, Worker and local adapters, with declared permissions. | Proposed (M6) |
+| **Amaru Self-hosted** | The Platform, operated by you. | Proposed (M7) |
+| **Amaru Desktop** | Native client wrapping the same UI (Tauri v2). | Proposed (M8) |
+| **Amaru Cloud** | The Platform, operated as a managed service. | Proposed (M9) |
+
+Cloud and Self-hosted are deployments of the same Platform, not separate products. Clients never own
+execution state.
+
+## Milestones
+
+Milestones have no dates.
+
+| Milestone | Objective |
+| --- | --- |
+| M0 (complete) | Consistent product, architecture and delivery plan |
+| M1 (complete) | Validate the accepted decisions with spikes; license texts in effect |
+| M2 (complete with resolutions) | Contracts and generated SDK |
+| M3 | Amaru Platform core running headless with Policy and Approval |
+| **M4** | **Local MVP: the supervised delivery flow in Amaru Web on three OSes** |
+| M5 | Separate and remote Workers; execution hardening |
+| M6 | Plugins with TypeScript SDK |
+| M7 | Self-hosted for small teams |
+| M8 | Desktop client |
+| M9 | Cloud |
+| M10 | Plugin registry and distribution |
+
+Source: [README.md](https://github.com/amaru-oss/amaru/blob/main/README.md#product-surfaces), [docs/architecture/ROADMAP.md](https://github.com/amaru-oss/amaru/blob/main/docs/architecture/ROADMAP.md).

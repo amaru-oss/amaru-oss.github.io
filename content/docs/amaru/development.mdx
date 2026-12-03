@@ -1,0 +1,39 @@
+---
+title: Development and contributing
+description: How Amaru is developed, including make targets, conventions, the contributor license agreement and the license terms.
+---
+
+<Callout title="Not accepting external contributions yet">
+  The project is at the foundation stage and is not yet accepting external contributions. The CLA
+  text and signing process are in place for when it does.
+</Callout>
+
+## Make targets
+
+| Target | Purpose |
+| --- | --- |
+| `make check` | gofmt, go vet, unit tests, documentation, contract, SDK and Platform checks |
+| `make docs-check` | Documentation checks only |
+| `make platform-test` / `make platform-test-pg` | Platform unit tests / PostgreSQL-backed tests |
+| `make contracts-test`, `make contracts-proto`, `make contracts-ts` | Contract checks |
+| `make sdk-ts` | SDK checks |
+
+Maintainers and agents follow [AGENTS.md](https://github.com/amaru-oss/amaru/blob/main/AGENTS.md) and the
+[conventions](https://github.com/amaru-oss/amaru/blob/main/docs/engineering/CONVENTIONS.md), record significant decisions as ADRs, and run
+`make check` before proposing a change.
+
+## Contributor License Agreement
+
+External contributions require the [Amaru Individual Contributor License Agreement](https://github.com/amaru-oss/amaru/blob/main/CLA.md).
+The signing process is described in [CONTRIBUTING.md](https://github.com/amaru-oss/amaru/blob/main/CONTRIBUTING.md#contributor-license-agreement).
+
+## License
+
+The root license is the **Amaru Community License 1.0**, a fair-code, source-available license.
+It permits personal use, Internal Use (including commercial organizations), self-hosting and
+non-commercial forks; resale, commercial sublicensing and Hosted Services require a separate
+written commercial license. Contracts and SDKs are Apache-2.0.
+
+Amaru is not OSI-approved open source. Read the [license text](https://github.com/amaru-oss/amaru/blob/main/LICENSE) for the exact terms.
+
+Source: [README.md](https://github.com/amaru-oss/amaru/blob/main/README.md#contributing), [CONTRIBUTING.md](https://github.com/amaru-oss/amaru/blob/main/CONTRIBUTING.md).
