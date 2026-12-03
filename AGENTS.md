@@ -27,13 +27,15 @@ pages; each product repository owns its technical facts.
 
 ```text
 app/
-  (home)/              landing page
+  (home)/              landing page and /design-system/foundations
   docs/                docs layout and [[...slug]] page (metadata, canonical, OG)
   api/search/          Fumadocs search endpoint
   og/docs/             Open Graph images
   llms.txt/ llms-full.txt/ llms.mdx/   Markdown for LLMs; /docs/<path>.md rewrites (next.config.mjs)
   sitemap.ts robots.ts layout.tsx
+app/styles/foundations.css  design tokens (single source)
 components/mdx.tsx     MDX components available in every page
+components/design-system/  foundations page helpers (read token values at runtime)
 content/docs/          the documentation (MDX + meta.json)
 lib/site.ts            site URL, product registry, getDocsPageTitle
 lib/source.ts          content collection, loader, llms
@@ -54,6 +56,19 @@ docs/                  unpublished: writing rules, templates, sources and hand-o
 - One fact, one owner page; others link to it.
 - Rules: [docs/writing/](docs/writing/) (structure, writing, MDX, accuracy, templates). Sources,
   snapshot commits and product-doc hand-offs: [docs/sources-and-handoffs.md](docs/sources-and-handoffs.md).
+
+## Design foundations
+
+- All design tokens live in `app/styles/foundations.css`, in layers: brand (`--amaru-*`), semantic
+  (`--background`, `--primary`, … with light and dark values), then Tailwind `@theme` (type roles
+  `text-title`…, radius, shadows, containers, easing). Visual reference: `/design-system/foundations`.
+- Components use semantic utilities (`bg-primary`, `text-muted-foreground`, `border-border`), never
+  brand variables or hex values. Brand colors have no Tailwind utilities on purpose.
+- Fumadocs reads the semantic variables through `fumadocs-ui/css/shadcn.css`; theme switching is
+  Fumadocs' `RootProvider` (next-themes, `class` attribute, system default). Do not add another
+  theme provider or a custom Fumadocs theme.
+- Keep text contrast at 4.5:1 and control boundaries and focus at 3:1; the foundations page checks
+  every pair live.
 
 ## Product boundaries
 

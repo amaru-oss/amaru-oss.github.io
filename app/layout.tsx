@@ -1,11 +1,24 @@
 import { RootProvider } from 'fumadocs-ui/provider/next';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Cinzel, Inter, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { siteDescription, siteName, siteUrl } from '@/lib/site';
 import './global.css';
 
-const inter = Inter({ subsets: ['latin'] });
+// Self-hosted by next/font at build time; exposed as CSS variables for the font tokens
+// in app/styles/foundations.css.
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const cinzel = Cinzel({
+  subsets: ['latin'],
+  weight: '600',
+  variable: '--font-cinzel',
+  display: 'swap',
+});
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -29,7 +42,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={inter.className} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${inter.variable} ${cinzel.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-screen flex-col">
         <RootProvider>{children}</RootProvider>
       </body>

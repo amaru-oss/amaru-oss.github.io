@@ -46,6 +46,7 @@ See `.env.example`.
 | --- | --- |
 | `/` | Landing page (`app/(home)`) |
 | `/docs` | Documentation landing page |
+| `/design-system/foundations` | Design tokens reference (not indexed) |
 | `/docs/overview/...` | Ecosystem overview |
 | `/docs/amaru-light/...` | Amaru Light documentation |
 | `/docs/amaru/...` | Amaru documentation |
