@@ -1,8 +1,8 @@
-import { docsLlms } from '@/lib/source';
+import { serveLlms } from '@/lib/source';
 
 export const dynamic = 'force-static';
 export const revalidate = false;
 
 export async function GET() {
-  return (await docsLlms.serve('/llms-full.txt')) ?? new Response(null, { status: 404 });
+  return serveLlms('/llms-full.txt');
 }

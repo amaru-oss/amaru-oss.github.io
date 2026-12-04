@@ -106,11 +106,13 @@ docs/                  unpublished: writing rules, templates, sources and hand-o
 | `pnpm validate:content` | Page conventions (frontmatter budgets, uniqueness, hubs, meta.json, headings) |
 | `pnpm check` | All of the above and the build |
 
-`NEXT_PUBLIC_SITE_URL` sets the canonical origin (default `http://localhost:3000`); it is read at
-build time.
+`NEXT_PUBLIC_SITE_URL` sets the public site URL (default `http://localhost:3000`); it is read at
+build time. Its path is the base path (`basePath` in `lib/site.ts` and `next.config.mjs`): Next.js
+prefixes links and assets, but plain URLs (manifest, robots, search index, llms files) must use
+`basePath` from `lib/site.ts`.
 
 Deployment: static export (`output: 'export'` in `next.config.mjs`) published to GitHub Pages at
-`https://amaru-oss.github.io` by `.github/workflows/deploy.yml` on push to `main`. No server: no
+`https://amaru-oss.github.io/amaru-oss` by `.github/workflows/deploy.yml` on push to `main`. No server: no
 rewrites, no request-time route handlers or image optimization; route handlers and metadata routes
 export `dynamic = 'force-static'`.
 

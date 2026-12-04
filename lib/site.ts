@@ -4,9 +4,18 @@
  * hardcoded across the app (and can be swapped for translations later).
  */
 
+/** Public URL of the site, including its base path; no trailing slash. */
 export const siteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 ).replace(/\/$/, '');
+
+/**
+ * Path the site is served under (`/amaru-oss` on GitHub Pages), or `''` at the
+ * root. Derived from `siteUrl`; next.config.mjs computes the same value for
+ * Next.js `basePath`. Next.js adds it to links and assets; add it yourself
+ * only to plain URLs (manifest, robots, search index, llms files).
+ */
+export const basePath = new URL(siteUrl).pathname.replace(/\/$/, '');
 
 export const siteName = 'Amaru';
 

@@ -21,8 +21,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      # Canonical origin, read at build time (lib/site.ts).
-      NEXT_PUBLIC_SITE_URL: https://amaru-oss.github.io
+      # Public site URL, read at build time; its path (/amaru-oss) is the base path (lib/site.ts).
+      NEXT_PUBLIC_SITE_URL: https://amaru-oss.github.io/amaru-oss
     steps:
       - uses: actions/checkout@v7
 

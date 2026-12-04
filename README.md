@@ -36,7 +36,7 @@ pnpm dev          # http://localhost:3000
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | Canonical origin, used for `metadataBase`, canonical URLs, Open Graph, `sitemap.xml` and `robots.txt`. Set it in production. |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | Public site URL, used for `metadataBase`, canonical URLs, Open Graph, `sitemap.xml` and `robots.txt`. Its path is the Next.js `basePath` (`/amaru-oss` in production). Read at build time. |
 
 See `.env.example`.
 
@@ -89,7 +89,7 @@ page's facts come from, and the product documentation issues found while writing
 
 ## Deployment
 
-GitHub Pages, at https://amaru-oss.github.io. The site is a Next.js static export (`output: 'export'`):
+GitHub Pages, at https://amaru-oss.github.io/amaru-oss/ (the repository name is the path). The site is a Next.js static export (`output: 'export'`):
 `.github/workflows/deploy.yml` runs `pnpm check` on every push to `main` and publishes `out/`.
 In the repository settings, Pages → Source must be **GitHub Actions**. Search uses a static index
 (`/api/search`, built at build time) queried in the browser; no external search service is needed.

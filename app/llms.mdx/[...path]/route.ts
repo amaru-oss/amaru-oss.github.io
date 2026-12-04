@@ -1,4 +1,4 @@
-import { docsLlms } from '@/lib/source';
+import { docsLlms, serveLlms } from '@/lib/source';
 
 export const dynamic = 'force-static';
 export const revalidate = false;
@@ -14,10 +14,7 @@ export async function GET(
   { params }: { params: Promise<{ path: string[] }> },
 ) {
   const { path } = await params;
-  return (
-    (await docsLlms.serve(`/${path.join('/')}`)) ??
-    new Response(null, { status: 404 })
-  );
+  return serveLlms(`/${path.join('/')}`);
 }
 
 export async function generateStaticParams() {

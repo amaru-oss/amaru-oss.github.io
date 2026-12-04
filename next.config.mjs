@@ -10,6 +10,10 @@ import { createMDX } from 'fumadocs-mdx/next';
  */
 const config = {
   reactStrictMode: true,
+  // Path the site is served under, from NEXT_PUBLIC_SITE_URL (as `basePath` in lib/site.ts).
+  basePath: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+  ).pathname.replace(/\/$/, ''),
   output: 'export',
   images: {
     // No image optimization server on a static host.
