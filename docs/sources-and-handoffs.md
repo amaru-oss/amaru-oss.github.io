@@ -7,7 +7,7 @@ where the published facts come from and what the product repositories' own docs 
 
 | Product | Branch | Commit | Date |
 | --- | --- | --- | --- |
-| amaru-light | `main` | `b385122` | 2026-12-03 |
+| amaru-light | `main` | `a581702` | 2026-12-04 |
 | amaru | `origin/main` | `116da53` | 2026-12-01 |
 
 Work on feature branches (for example amaru's Providers and ADR-0077 onwards) is **not**
@@ -42,15 +42,15 @@ structure and conventions, never product facts, so it has no conflict with eithe
 | Fact | Website page | Source |
 | --- | --- | --- |
 | Amaru Light requirements and install | `amaru-light/get-started/install` | `README.md`, `packaging/INSTALL.md`, `docs/prompt-guard.md`, `Makefile` |
-| Ticket lifecycle and states | `amaru-light/get-started/how-it-works`, `reference/terminology` | `README.md`, `docs/design.md`, `src/ticket.rs` |
-| Result file | `amaru-light/reference/result-file` | `src/contract.rs` |
+| Ticket lifecycle, states and recovery | `amaru-light/get-started/how-it-works`, `reference/terminology` | `README.md`, `docs/design.md`, `src/ticket.rs`, `src/scheduler.rs`, `src/lifecycle/` |
+| Result file | `amaru-light/reference/result-file` | `src/contract.rs`, `src/lifecycle/settle.rs`, `src/lifecycle/scope.rs` |
 | Daemon settings | `amaru-light/reference/daemon-file` | `docs/configuration.md`, `examples/daemon.yaml` |
 | Project settings, intake, Jira keys | `amaru-light/reference/project-file` | `docs/configuration.md`, `docs/jira.md`, `src/settings.rs` |
 | Environment variables | `amaru-light/reference/environment-variables` | `docs/configuration.md`, `docs/prompt-guard.md`, `docs/web-ui.md` |
 | CLI | `amaru-light/reference/cli` | `src/bin/amaru.rs` |
 | GitHub token and commit author | `amaru-light/operate/github-access` | `docs/github-access.md` |
 | Containers | `amaru-light/operate/run-in-container` | `README.md`, `docs/building-project-containers.md` |
-| Web interface | `amaru-light/operate/web-interface` | `docs/web-ui.md` |
+| Web interface | `amaru-light/operate/web-interface` | `docs/web-ui.md`, `web/src/` |
 | Prompt guard | `amaru-light/operate/prompt-guard` | `docs/prompt-guard.md` |
 | Troubleshooting | `amaru-light/operate/troubleshooting` | `docs/troubleshooting.md` |
 | Components and modules | `amaru-light/contributing/architecture` | `docs/design.md`, `src/` tree |
@@ -73,7 +73,6 @@ the code in each case.
 
 | Where | Problem | What the code does |
 | --- | --- | --- |
-| `docs/design.md:161-163` | Says the daemon has no HTTP interface. | `amaru serve` serves a web UI and JSON API (`src/web/`). |
 | `docs/design.md:95` | Lists Codex as "next". | Three drivers exist: Claude Code, Codex, IBM Bob (`src/agent/`). |
 | `docs/design.md:3`, `:12` | Omit Jira and Bob. | Both are implemented. |
 | `docs/design.md:65` | Says removing the label cancels the ticket. | Only closing the issue cancels it. |

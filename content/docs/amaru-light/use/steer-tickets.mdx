@@ -32,7 +32,15 @@ amaru -c amaru.yaml unblock 7
 amaru -c amaru.yaml cancel 7
 ```
 
-Removing the `amaru:blocked` label also unblocks a ticket. Closing the issue cancels it.
+Removing the `amaru:blocked` label also unblocks a ticket. Closing the issue cancels it, and so does
+closing the ticket's pull request without merging it; claiming the issue again starts it over.
+
+## Answer on the issue
+
+On GitHub, you can answer a blocked ticket where it asked. A comment on the issue from one of the
+logins in `review.reviewers`, made after the ticket stopped, resumes it with the comment as
+directions for the agent, as `amaru guide` does. Comments from anyone else, from the bot and the
+daemon's own comments are ignored. This does not apply to Jira tickets.
 
 ## Skip checks once
 
@@ -45,7 +53,8 @@ says the checks were skipped, and later changes are checked again.
 When a ticket stops as blocked with its work committed, `amaru publish <ticket>` runs the checks,
 then pushes the branch and opens or updates the pull request, without another agent turn.
 
-Based on [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md#ways-to-claim-work).
+Based on [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md#ways-to-claim-work) and
+`src/scheduler/maintain.rs`.
 
 ## Next steps
 
