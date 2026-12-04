@@ -10,7 +10,7 @@ export const siteUrl = (
 ).replace(/\/$/, '');
 
 /**
- * Path the site is served under (`/amaru-oss` on GitHub Pages), or `''` at the
+ * Path the site is served under (e.g. `/docs-site` for a GitHub project page), or `''` at the
  * root. Derived from `siteUrl`; next.config.mjs computes the same value for
  * Next.js `basePath`. Next.js adds it to links and assets; add it yourself
  * only to plain URLs (manifest, robots, search index, llms files).

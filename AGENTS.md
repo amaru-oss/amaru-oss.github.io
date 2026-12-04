@@ -112,7 +112,7 @@ prefixes links and assets, but plain URLs (manifest, robots, search index, llms 
 `basePath` from `lib/site.ts`.
 
 Deployment: static export (`output: 'export'` in `next.config.mjs`) published to GitHub Pages at
-`https://amaru-oss.github.io/amaru-oss` by `.github/workflows/deploy.yml` on push to `main`. No server: no
+`https://amaru-oss.github.io` by `.github/workflows/deploy.yml` on push to `main`. No server: no
 rewrites, no request-time route handlers or image optimization; route handlers and metadata routes
 export `dynamic = 'force-static'`.
 
