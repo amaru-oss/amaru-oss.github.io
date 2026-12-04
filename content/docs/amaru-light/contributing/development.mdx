@@ -32,20 +32,27 @@ The crate follows the lint configuration of [Wanaku](https://github.com/wanaku-a
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on each pull request, each push to `main` and each release tag:
-format, clippy and test jobs, and an image build smoke-tested on `amd64` and `arm64`. After all
-jobs pass, pushes to `main` and release tags publish the image. The optional repository variables
+`.github/workflows/ci.yml` runs on each pull request and each push to `main` or to a release
+branch (`X.Y.x`): format, clippy and test jobs, and an image build smoke-tested on `amd64` and
+`arm64`. After all jobs pass, pushes to `main` publish the image as `latest` and the commit SHA. The optional repository variables
 `CONTAINER_REGISTRY` (default `ghcr.io`) and `CONTAINER_GROUP` change where it goes.
 
 ## Releases
 
-1. Set `version` in `Cargo.toml`, run `cargo check` so `Cargo.lock` agrees, and merge.
-2. Push a bare version tag on that commit: `git tag 0.1.0 && git push origin 0.1.0`.
+`main` carries the next version with a `-dev` suffix. Two workflows publish builds, both through
+`.github/workflows/publish.yml`, which checks that the version equals the one in `Cargo.toml`:
 
-CI stops when the tag differs from the version in `Cargo.toml`.
+| | Early access | Release |
+| --- | --- | --- |
+| Started by | running the `early-access` workflow by hand | pushing a bare `X.Y.Z` tag (`release` workflow) |
+| GitHub release | the rolling prerelease `early-access` | `X.Y.Z`, with packages for Linux and macOS |
+| Image tags | `<version>-early-access`, `early-access` | `X.Y.Z` |
+
+The full procedure is in
+[docs/releasing.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/releasing.md).
 
 Based on [README.md – Development](https://github.com/amaru-oss/amaru-light/blob/main/README.md#development),
-[docs/prompt-guard.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/prompt-guard.md#building-it) and `.github/workflows/ci.yml`.
+[docs/prompt-guard.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/prompt-guard.md#building-it), [docs/releasing.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/releasing.md) and `.github/workflows/`.
 
 ## Next steps
 
