@@ -26,8 +26,12 @@ start a new round in the same session, up to `review.max_rounds`.
 
 A pull request that conflicts with its base branch starts a round, as does a review that asks for a
 rebase. The agent rebases the branch onto the freshly fetched base and solves the conflicts; it
-never merges the base into the branch. The daemon pushes with `--force-with-lease`. A rebase left
-unfinished, or a merge commit on the branch, blocks the ticket.
+never merges the base into the branch. The daemon pushes with `--force-with-lease`.
+
+Before every push, the first one too, the daemon also rebases the branch onto its base when the
+base moved: by itself when that applies cleanly, through a rebase turn of the agent when it
+conflicts. A rebase or merge the agent left unfinished goes back to the agent and is aborted if it
+stays unfinished; merge commits are rebased away.
 
 ## Self-review
 
