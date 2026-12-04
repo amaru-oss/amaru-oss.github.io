@@ -13,6 +13,7 @@ step starts.
   "summary": "Fixed the export button and added a test.",
   "complete": true,
   "assumptions": ["Kept the old CSV column order, since the issue did not say."],
+  "files": ["src/export.rs", "tests/export.rs"],
   "replies": []
 }
 ```
@@ -25,6 +26,7 @@ step starts.
 | `summary` | string | yes | What was done, or why the agent is blocked. |
 | `complete` | boolean | no, default `false` | `true` only if every requirement of the issue is met. |
 | `assumptions` | list of strings | no, default `[]` | The choices the agent made where the issue was silent or ambiguous. They go into the pull request body under "Decisions to review". |
+| `files` | list of strings | no, default `[]` | Every path, relative to the repository root, that the branch adds, changes or deletes for the change; a directory ending in `/` covers what is in it. Leave out build output, logs, caches and scratch notes. |
 | `blocker` | `{ "kind": string, "detail": string, "tried": [string] }` | expected with `blocked` | Why a person has to act. `kind` is `decision`, `access`, `external` or `unsafe`; `detail` says what a person must do; `tried` lists what the agent tried. Only with `blocked` or `needs_clarification`. |
 | `question` | string | no | One precise question, with `needs_clarification`. |
 | `replies` | list of `{ "thread_id": string, "body": string }` | no, default `[]` | Replies to review threads, only when the step addressed review feedback. |
@@ -36,12 +38,19 @@ step starts.
   issues; after `done`, the daemon runs the checks, pushes and opens or updates the pull request.
 - A missing or invalid file makes the daemon resume the session up to twice to ask for it. If it is
   still missing, the ticket blocks with "the agent did not report its result".
+- The daemon commits, of what the agent left uncommitted, the changes to tracked files and only the
+  new files listed in `files`. Before every push it sends back to the agent any file the branch
+  changes, or that is new in the worktree, that `files` does not list, at most twice per push. What
+  the agent still leaves on the branch, the daemon takes out itself with a commit "Leave out files
+  unrelated to the change" (a new file stops being tracked but stays in the worktree), unless
+  `files` lists none of the branch's files. A branch that changed this way goes through the checks
+  again before it is pushed.
 - A `blocked` report without a `blocker`, or whose reason is something the daemon or the agent
   handles (pushing, pull requests, rebases, conflicts, checks that only run after the push), gets
   a challenge turn in the same session, at most twice, before the ticket blocks with the agent's
   reason.
 
-Based on `src/contract.rs`, `src/lifecycle/settle.rs` and [docs/design.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/design.md).
+Based on `src/contract.rs`, `src/lifecycle/settle.rs`, `src/lifecycle/scope.rs` and [docs/design.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/design.md).
 
 ## Next steps
 

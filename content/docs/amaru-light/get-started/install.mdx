@@ -17,12 +17,13 @@ with the [quickstart](/docs/amaru-light/get-started/quickstart).
   project's build and tests without asking.
 - `amaru-guard`, the [prompt guard](/docs/amaru-light/operate/prompt-guard), on `PATH`. Its first
   start downloads a model of about 300 MB from Hugging Face.
-- Rust, to build from source. `rust-toolchain.toml` pins the release.
+- Rust and Node.js 22 or later, to build from source. `rust-toolchain.toml` pins the Rust release;
+  Node.js builds the web interface.
 
 ## Build from source
 
 ```sh
-make install                  # builds target/release/amaru
+make install                  # builds web/dist, then target/release/amaru
 cargo build -p amaru-guard    # builds the prompt guard, a separate crate in guard/
 ```
 
