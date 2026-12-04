@@ -1,14 +1,19 @@
 import { createMDX } from 'fumadocs-mdx/next';
 
-/** @type {import('next').NextConfig} */
+/**
+ * Static export for GitHub Pages: `next build` writes the site to `out/`.
+ * Static exports support no rewrites, so the `.md`/`.txt` docs files
+ * (`/docs/<path>.md`) are copied from `out/llms.mdx/docs/` by
+ * `scripts/export-llms.mts` after the build (part of `pnpm build`).
+ *
+ * @type {import('next').NextConfig}
+ */
 const config = {
   reactStrictMode: true,
-  async rewrites() {
-    return [
-      // Markdown version of each docs page, and per-section llms files.
-      { source: '/docs/:path*.md', destination: '/llms.mdx/docs/:path*.md' },
-      { source: '/docs/:path*.txt', destination: '/llms.mdx/docs/:path*.txt' },
-    ];
+  output: 'export',
+  images: {
+    // No image optimization server on a static host.
+    unoptimized: true,
   },
 };
 

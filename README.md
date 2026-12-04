@@ -24,8 +24,8 @@ pnpm dev          # http://localhost:3000
 | Script | What it does |
 | --- | --- |
 | `pnpm dev` | Start the development server. |
-| `pnpm build` | Production build. Compiles every MDX page and fails on invalid MDX or frontmatter. |
-| `pnpm start` | Serve the production build. |
+| `pnpm build` | Static export to `out/`. Compiles every MDX page and fails on invalid MDX or frontmatter. |
+| `pnpm preview` | Serve `out/` locally (runs `serve` through `pnpm dlx`). |
 | `pnpm lint` | ESLint (`eslint-config-next`). |
 | `pnpm typecheck` | Generate route types and run `tsc --noEmit`. |
 | `pnpm validate:links` | Check every internal link and `#anchor` in `content/docs`. |
@@ -89,5 +89,8 @@ page's facts come from, and the product documentation issues found while writing
 
 ## Deployment
 
-A standard Next.js server build (`pnpm build && pnpm start`), for example on Vercel. Search runs
-in the app at `/api/search`; no external search service is needed.
+GitHub Pages, at https://amaru-oss.github.io. The site is a Next.js static export (`output: 'export'`):
+`.github/workflows/deploy.yml` runs `pnpm check` on every push to `main` and publishes `out/`.
+In the repository settings, Pages → Source must be **GitHub Actions**. Search uses a static index
+(`/api/search`, built at build time) queried in the browser; no external search service is needed.
+The `.md` files linked from `/llms.txt` are copied to `out/docs/` by `scripts/export-llms.mts`.
