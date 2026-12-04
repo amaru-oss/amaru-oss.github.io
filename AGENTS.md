@@ -29,9 +29,9 @@ pages; each product repository owns its technical facts.
 app/
   (home)/              landing page, /about and /design-system/foundations
   docs/                docs layout and [[...slug]] page (metadata, canonical, OG)
-  api/search/          Fumadocs search endpoint
+  api/search/          Fumadocs static search index (built at build time)
   og/docs/             Open Graph images
-  llms.txt/ llms-full.txt/ llms.mdx/   Markdown for LLMs; /docs/<path>.md rewrites (next.config.mjs)
+  llms.txt/ llms-full.txt/ llms.mdx/   Markdown for LLMs; copied to /docs/<path>.md by scripts/export-llms.mts
   sitemap.ts robots.ts layout.tsx
 app/styles/foundations.css  design tokens (single source)
 components/mdx.tsx     MDX components available in every page
@@ -41,7 +41,7 @@ lib/site.ts            site URL, product registry, getDocsPageTitle
 lib/brand.ts           product logos (next/image imports); files in public/brand/
 lib/source.ts          content collection, loader, llms
 lib/layout.shared.tsx  header and navigation shared by layouts
-scripts/               validate-links.mts, validate-content.mts
+scripts/               validate-links.mts, validate-content.mts, export-llms.mts
 docs/                  unpublished: writing rules, templates, sources and hand-offs
 .agents/skills/        documentation skills (canonical); .claude/skills/ links to them
 ```
@@ -98,15 +98,23 @@ docs/                  unpublished: writing rules, templates, sources and hand-o
 | --- | --- |
 | `pnpm install` | Install dependencies |
 | `pnpm dev` | Development server at http://localhost:3000 |
-| `pnpm build` / `pnpm start` | Production build / serve it |
+| `pnpm build` | Static export to `out/` (then `scripts/export-llms.mts`) |
+| `pnpm preview` | Serve `out/` locally |
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | `next typegen` + `tsc --noEmit` |
 | `pnpm validate:links` | Internal links and `#fragments` in `content/docs` |
 | `pnpm validate:content` | Page conventions (frontmatter budgets, uniqueness, hubs, meta.json, headings) |
 | `pnpm check` | All of the above and the build |
 
-`NEXT_PUBLIC_SITE_URL` sets the canonical origin (default `http://localhost:3000`); it is read at
-build time.
+`NEXT_PUBLIC_SITE_URL` sets the public site URL (default `http://localhost:3000`); it is read at
+build time. Its path is the base path (`basePath` in `lib/site.ts` and `next.config.mjs`): Next.js
+prefixes links and assets, but plain URLs (manifest, robots, search index, llms files) must use
+`basePath` from `lib/site.ts`.
+
+Deployment: static export (`output: 'export'` in `next.config.mjs`) published to GitHub Pages at
+`https://amaru-oss.github.io` by `.github/workflows/deploy.yml` on push to `main`. No server: no
+rewrites, no request-time route handlers or image optimization; route handlers and metadata routes
+export `dynamic = 'force-static'`.
 
 **Done means `pnpm check` passes.** Report failures as they are; never claim a check that did not
 run.

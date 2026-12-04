@@ -9,13 +9,13 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "build": "next build && node scripts/export-llms.mts",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "validate:links": "node scripts/validate-links.mts",
     "check": "pnpm lint && pnpm typecheck && pnpm validate:links && pnpm validate:content && pnpm build",
-    "validate:content": "node scripts/validate-content.mts"
+    "validate:content": "node scripts/validate-content.mts",
+    "preview": "pnpm dlx serve out"
   },
   "dependencies": {
     "fumadocs-core": "16.19.9",

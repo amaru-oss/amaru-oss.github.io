@@ -2,7 +2,7 @@ import { RootProvider } from 'fumadocs-ui/provider/next';
 import type { Metadata } from 'next';
 import { Cinzel, Inter, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
-import { siteDescription, siteName, siteUrl } from '@/lib/site';
+import { basePath, siteDescription, siteName, siteUrl } from '@/lib/site';
 import './global.css';
 
 // Self-hosted by next/font at build time; exposed as CSS variables for the font tokens
@@ -48,7 +48,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col">
-        <RootProvider>{children}</RootProvider>
+        {/* Static search index (app/api/search): the site is a static export. */}
+        <RootProvider search={{ options: { type: 'static', api: `${basePath}/api/search` } }}>{children}</RootProvider>
       </body>
     </html>
   );

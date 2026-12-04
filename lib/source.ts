@@ -3,7 +3,7 @@ import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
 import { defineDocs } from 'fumadocs-mdx/macro';
 import { z } from 'zod';
-import { docsRoute } from './site';
+import { basePath, docsRoute } from './site';
 
 /**
  * Documentation collection: every `.md`/`.mdx` file under `content/docs`.
@@ -41,8 +41,21 @@ export type DocsPage = NonNullable<ReturnType<typeof source.getPage>>;
  */
 export const docsLlms = llms(source, {
   renderPage: async (page) =>
-    `# ${page.data.title} (${page.url})\n\n> ${page.data.description}\n\n${await page.data.getText('processed')}`,
+    `# ${page.data.title} (${basePath}${page.url})\n\n> ${page.data.description}\n\n${await page.data.getText('processed')}`,
 });
+
+/**
+ * Serves an llms file (`/llms.txt`, a page's `.md`, …) with its root-relative
+ * Markdown links (`](/docs/…)`) prefixed with the site's base path, so they
+ * resolve when the site is served under a path. Next.js does not rewrite them.
+ */
+export async function serveLlms(path: string): Promise<Response> {
+  const res = await docsLlms.serve(path);
+  if (!res) return new Response(null, { status: 404 });
+  if (!basePath) return res;
+  const text = (await res.text()).replaceAll('](/', `](${basePath}/`);
+  return new Response(text, { status: res.status, headers: res.headers });
+}
 
 export const docsImageRoute = '/og/docs';
 

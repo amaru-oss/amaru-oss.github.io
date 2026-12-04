@@ -6,6 +6,7 @@ import { ogLogoFiles } from '@/lib/brand';
 import { siteName } from '@/lib/site';
 import { getPageImage, source } from '@/lib/source';
 
+export const dynamic = 'force-static';
 export const revalidate = false;
 
 /** The product's 256px logo as a data URL; Amaru's for the overview and the docs home. */
