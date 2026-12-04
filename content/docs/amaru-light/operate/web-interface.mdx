@@ -16,11 +16,18 @@ A running `amaru serve`. In a container, publish the port as in
 
 | Page | What it shows and does |
 | --- | --- |
-| **Tickets** | Every ticket with its state, pull request and last change. Paste an issue to claim it. |
-| **A ticket** | Links, the reason it is blocked, and a live timeline. **Unblock**, **Cancel**, **Guide the agent**, **Skip checks**, **Publish** and **Agent**. |
-| **Projects** | The settings of each project file; **Agent** picks the default agent for new tickets. |
+| **Tickets** | Every ticket with its state, pull request and last change, 25, 50 or 100 per page. Counters for in progress, awaiting review, needing you and finished; search by ID, issue, title, branch or blocked reason; filter by state, project, agent, origin and goal; sort by ID, title, state or last change. Filters, page and order stay in the address, so a list can be bookmarked or shared. |
+| **A ticket** | Links, the reason it is blocked, and a live timeline. **Unblock**, **Cancel**, **Guide the agent**, **Skip checks**, **Publish** and **Agent**. **Waiting for the agent** lists guidance and check skips not yet delivered; **Review round in progress** lists the comments and failed checks being addressed. |
+| **A project** | Three tabs. **Overview**: counters, the agents in use with their sign-in state, the main settings, worktrees and the latest events. **Tasks**: the project's tickets. **Settings**: every setting of the project file. |
+| **Projects** | Every setting of each project file, defaults included, with its key, such as `intake.skip_labels`; for Jira, whether the token's variable is set. **Agent** picks the default agent for new tickets; the rest is read only. |
 | **Agents** | Whether each agent CLI is installed and signed in; installing and signing it in. |
-| **Disk** | Every ticket worktree with its size, and the free space; deletes left-over worktrees. |
+| **Disk** | `workspace.keep_blocked` per project, every ticket worktree with its size, and the free space; deletes left-over worktrees after listing them. |
+| **Settings** | The theme (light, dark or system), the token the page sends, and every setting of the daemon file. An agent's `env` shows variable names only, never values. |
+
+**Claim issue**, in the top bar of every page, takes `owner/name#42`, an issue URL or a Jira key and
+claims it as `amaru claim` does, optionally with another agent or as **Analyze only**
+(`amaru claim --analyze`). **Ctrl+K** (Cmd+K on a Mac) opens a palette that jumps to any ticket or
+page, claims an issue or changes the theme.
 
 ## Settings
 
@@ -52,10 +59,11 @@ export AMARU_WEB_TOKEN="$(openssl rand -hex 24)"
 ```
 
 The page asks for the token once; API clients send it as `Authorization: Bearer <token>`. The page
-does not use HTTPS itself; put a reverse proxy in front of it if the token crosses a network you do
+does not use HTTPS itself, and sends a strict content security policy (scripts and styles only from
+the page itself); put a reverse proxy in front of it if the token crosses a network you do
 not trust. The JSON API is listed in [docs/web-ui.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/web-ui.md#the-api).
 
-Based on [docs/web-ui.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/web-ui.md).
+Based on [docs/web-ui.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/web-ui.md) and `web/src/`.
 
 ## Next steps
 

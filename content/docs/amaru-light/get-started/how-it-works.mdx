@@ -27,6 +27,10 @@ An issue claimed for analysis goes `PREPARING → ANALYZING → DONE` instead. A
 - **A result file, not prose.** At the end of every step the agent writes `.amaru/result.json`,
   with its status, a summary, the assumptions it made and, to stop, a blocker. The daemon reads it
   instead of parsing the agent's output; see [Result file](/docs/amaru-light/reference/result-file).
+- **Only the change in the pull request.** The agent lists the files of its change in the result
+  file and stages them by name. The daemon commits only those of the files it left behind, and
+  before every push sends back to the agent any other file the branch changes, such as build
+  output, logs or scratch notes; what the agent still leaves there, the daemon takes out itself.
 - **A senior engineer, not an intern.** Every turn starts with the agent's role
   (`prompts/role.md`): it owns the issue until it merges, decides what the issue leaves open and
   lists it under "Decisions to review" in the pull request, and rebases and solves conflicts
@@ -45,7 +49,7 @@ An issue claimed for analysis goes `PREPARING → ANALYZING → DONE` instead. A
   continues from its last state. Check results are saved per commit, so a restart does not run
   again the checks that already passed.
 - **Never merges.** The daemon pushes only to the branches it created. Closing the issue cancels the
-  ticket.
+  ticket, and so does closing its pull request without merging it.
 
 ## When it stops for you
 
@@ -69,7 +73,7 @@ ticket's timeline.
 | Label | Meaning |
 | --- | --- |
 | `amaru:working` | Added while the daemon works on the issue. |
-| `amaru:blocked` | Added when it needs you, with a comment that gives the reason. Remove it, or run `amaru unblock <ticket>`, to continue. |
+| `amaru:blocked` | Added when it needs you, with a comment that gives the reason. Remove it, or run `amaru unblock <ticket>`, to continue. On GitHub you can also answer on the issue; see [Steer tickets](/docs/amaru-light/use/steer-tickets#answer-on-the-issue). |
 | `amaru:hold`, `needs-human` | The default skip labels: the issue is never started. |
 
 Labelling needs write access to the repository. Without it, for example for a bot that contributes
@@ -85,7 +89,7 @@ as soon as nothing will run in it again. A blocked ticket keeps its worktree for
 `amaru clean` does the same at once.
 
 Based on [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md#how-it-works), [docs/design.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/design.md) and
-`src/ticket.rs`, `src/scheduler.rs` and `src/lifecycle/`.
+`src/ticket.rs`, `src/scheduler.rs`, `src/scheduler/maintain.rs` and `src/lifecycle/`.
 
 ## Next steps
 

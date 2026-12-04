@@ -88,7 +88,7 @@ itself, for example by keeping its run id under `git rev-parse --git-path`.
 | `self` | `off` | `off`, `same_agent` or `other_agent`. |
 | `reviewer_agent` | none | Needed when `self` is `other_agent`. |
 | `respond` | `true` | Act on review comments and change requests, and rebase conflicting pull requests. |
-| `reviewers` | `[]` | Only feedback from these logins reaches the agent. |
+| `reviewers` | `[]` | Only feedback from these logins reaches the agent. A comment from one of them on the issue of a blocked ticket, made after it stopped, resumes it with the comment as guidance (GitHub issues only). |
 | `max_rounds` | `5` | Review rounds before the ticket blocks. |
 | `fix_ci` | `true` | Treat failing CI check runs as feedback. |
 | `reaction` | `thumbs_up` | Emoji put on picked-up feedback, or `off`. |
