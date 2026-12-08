@@ -26,9 +26,18 @@ described in [Terminology](/docs/amaru-light/reference/terminology#ticket-states
   resume the same CLI session, so the agent keeps its context and the prompt cache. If a session is
   lost, the daemon starts a new one with a compact context pack: the issue, the current diff and the
   review threads.
-- **A result file, not prose.** At the end of every step the agent writes `.amaru/result.json`.
-  The daemon reads it instead of parsing the agent's output; see
-  [Result file](/docs/amaru-light/reference/result-file).
+- **A result file, not prose.** At the end of every step the agent writes `.amaru/result.json`,
+  with its status, a summary, the assumptions it made and, to stop, a blocker. The daemon reads it
+  instead of parsing the agent's output; see [Result file](/docs/amaru-light/reference/result-file).
+- **Only the change in the pull request.** The agent lists the files of its change in the result
+  file and stages them by name. The daemon commits only those of the files it left behind, and
+  before every push sends back to the agent any other file the branch changes, such as build
+  output, logs or scratch notes; what the agent still leaves there, the daemon takes out itself.
+- **A senior engineer, not an intern.** Every turn starts with the agent's role
+  (`prompts/role.md`): it owns the issue until it merges, decides what the issue leaves open and
+  lists it under "Decisions to review" in the pull request, and rebases and solves conflicts
+  itself. The daemon pushes, opens the pull request and runs the checks. The role wins over
+  user-wide and repository instructions about pushing, pull requests, approvals and questions.
 - **Deterministic checks.** The daemon runs the project's checks itself after every turn and sends
   the failures back to the same session, up to `max_fix_rounds`. A failing local check runs once more
   first, to tell a flaky one. When the rounds run out, another signed-in agent gets one turn before
@@ -37,22 +46,40 @@ described in [Terminology](/docs/amaru-light/reference/terminology#ticket-states
   running. Checks, waiting for review and waiting for a dependency take no worker slot.
 - **Dependent issues.** An issue whose body says `Depends on #12` or `Blocked by #12`, or that GitHub
   marks as blocked by #12, is `WAITING` until #12 has a pull request, then works on a branch stacked
-  on it.
+  on it. A waiting ticket is not blocked, and nothing is posted on the issue.
 - **Retries by time.** Errors that pass on their own, such as an outage or a rate limit, are retried
   after 1, 5, 15 and 60 minutes; the fifth in a row blocks the ticket.
 - **A clean branch.** Before every push, the branch is rebased onto the latest base, and files the
   agent did not list as part of the change are kept out of the pull request.
 - **Restartable.** Tickets live in SQLite. After a restart or a crash every unfinished ticket
-  continues from its last state, including checks that already passed.
+  continues from its last state. Check results are saved per commit, so checks that already passed
+  do not run again.
 - **Never merges.** The daemon pushes only to the branches it created. Closing the issue cancels the
-  ticket.
+  ticket, and so does closing its pull request without merging it.
+
+## When it stops for you
+
+A ticket stops for a person only when it needs a decision, an access or a fact that only a person
+has. Everything else is handled by the agent or the daemon, and every recovery shows in the
+ticket's timeline.
+
+| Situation | What happens |
+| --- | --- |
+| The agent reports `blocked` | It must give a `blocker`: `decision`, `access`, `external` or `unsafe`. A report without one, or about pushing, pull requests, rebases, conflicts or checks that run after the push, is sent back to the agent, twice at most, before the ticket blocks. |
+| The issue leaves something open | The agent picks the reasonable choice and lists it under "Decisions to review" in the pull request; it asks a question only when no default fits. |
+| The base branch moved | Rebased before the push; conflicts go to the agent. See [Rebases](/docs/amaru-light/use/handle-reviews#rebases). |
+| Half-done rebase or merge, merge commits | The agent finishes it, or the daemon aborts it; merge commits are rebased away. |
+| A check fails | Local checks run once more first (flaky ones are named in the pull request), then fix rounds, then one turn of another agent. |
+| A turn runs past `step_timeout` | The session is resumed twice, asked to commit what is ready and go on. |
+| The agent CLI fails, GitHub errors, network trouble | The ticket rests 1, 5, 15 and 60 minutes, and blocks on the fifth error in a row. |
+| The issue depends on one without a pull request | `WAITING`, not blocked; it starts by itself once the pull request exists. |
 
 ## Labels on the issue
 
 | Label | Meaning |
 | --- | --- |
 | `amaru:working` | Added while the daemon works on the issue. |
-| `amaru:blocked` | Added when it needs you, with a comment that gives the reason. Remove it, or run `amaru unblock <ticket>`, to continue. |
+| `amaru:blocked` | Added when it needs you, with a comment that gives the reason. Remove it, or run `amaru unblock <ticket>`, to continue. On GitHub you can also answer on the issue; see [Steer tickets](/docs/amaru-light/use/steer-tickets#answer-on-the-issue). |
 | `amaru:hold`, `needs-human` | The default skip labels: the issue is never started. |
 
 Labelling needs write access to the repository. Without it, for example for a bot that contributes

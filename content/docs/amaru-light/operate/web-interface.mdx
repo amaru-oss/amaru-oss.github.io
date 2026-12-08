@@ -68,7 +68,8 @@ export AMARU_WEB_TOKEN="$(openssl rand -hex 24)"
 
 The page then asks for the token once and keeps it in the browser; **Settings** can replace or
 forget it. The daemon warns at startup when it listens beyond loopback without a token. The page
-does not use HTTPS itself; put a reverse proxy in front of it if the token crosses a network you do
+does not use HTTPS itself, and sends a strict content security policy (scripts and styles only
+from the page itself). Put a reverse proxy in front of it if the token crosses a network you do
 not trust.
 
 ## The JSON API

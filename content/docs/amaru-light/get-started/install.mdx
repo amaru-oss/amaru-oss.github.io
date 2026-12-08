@@ -7,6 +7,12 @@ This tutorial installs Amaru Light 0.1.0 from its release archive and checks tha
 machine. At the end you have the `amaru` daemon, the `amaru-guard` prompt guard and example settings
 in one directory. Configuring them is the [next tutorial](/docs/amaru-light/get-started/set-up-project).
 
+<Callout type="warn" title="Run it in a container">
+  The agents run unattended with your permissions, and worktrees are not a sandbox. For anything
+  beyond a first try, use the container image with a project image on top; see
+  [Run it safely in containers](/docs/amaru-light/get-started/containers).
+</Callout>
+
 ## Before you begin
 
 - **A supported platform.** 0.1.0 ships archives for these four targets; there is no Windows build.
@@ -141,6 +147,13 @@ failures until you finish the next two tutorials; that is expected.
 0.1.0 is the first release, so there is nothing to upgrade from. The installer only writes to a new
 or empty directory and has no upgrade or uninstall command. Your settings and state are in the
 installation's `config/` directory; deleting the installation directory removes everything.
+
+## Container image
+
+The same release is published as `ghcr.io/amaru-oss/amaru-light:0.1.0` for `amd64` and `arm64`,
+with `amaru-guard` included. See [Choose an image tag](/docs/amaru-light/operate/run-in-container#choose-an-image-tag)
+and, to add your project's toolchain on top of it,
+[Run it safely in containers](/docs/amaru-light/get-started/containers).
 
 ## Troubleshooting
 

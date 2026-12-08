@@ -1,0 +1,285 @@
+---
+title: Run it safely in containers
+description: Why Amaru Light runs in two container layers, a base image with the daemon and a project image with one repository's toolchain, and how to run them.
+---
+
+The agent CLIs that Amaru Light drives run unattended: they edit code, run the project's build and
+tests, and act on issue text written by other people, all without asking first. Worktrees separate
+one ticket's changes from another's, but they are not a sandbox. The safe way to run the daemon is
+inside a container, one per project, built in two layers. This page explains the model and walks
+you from an empty folder to a running bot.
+
+## Why a container
+
+Without a container, the agent and the checks run with your own user's permissions: your home
+directory, your SSH keys, your cloud credentials and your personal GitHub token are all within
+reach. In a container they see only what you put there:
+
+- the files in the image: Amaru Light, Git, the GitHub CLI and the project's toolchain;
+- the volumes you mount: the daemon's state and the home directory with the agent CLIs;
+- the environment you pass: the **bot account's** token in `GH_TOKEN`, which can only reach the
+  repositories the bot works on.
+
+That is why the example daemon file runs Codex with `--dangerously-bypass-approvals-and-sandbox`
+and Claude Code with `--permission-mode bypassPermissions`: in a container, the container is the
+sandbox.
+
+## Two layers
+
+```text
++---------------------------------------------------------------+
+|  project image     amaru-light-my-project     (you build it)  |
+|                                                               |
+|    the project's toolchain, at the versions its CI uses       |
+|    the gh credential helper, so Git pushes as the bot         |
+|    /config/amaru.yaml and /config/project.yaml                |
++---------------------------------------------------------------+
+|  base image        ghcr.io/amaru-oss/amaru-light              |
+|                                                               |
+|    amaru, amaru-guard, Git, gh, Node.js and npm, ripwire      |
+|    shell tools for the agents, the user amaru (uid 1000)      |
+|    runs: amaru --config /config/amaru.yaml serve              |
++---------------------------------------------------------------+
+|  Fedora Minimal                                               |
++---------------------------------------------------------------+
+```
+
+1. **The base image** brings Amaru Light and what every project needs. It is published to
+   `ghcr.io/amaru-oss/amaru-light` for `amd64` and `arm64`. Its full contents are in
+   [Run in a container](/docs/amaru-light/operate/run-in-container#what-the-image-contains).
+2. **The project image** starts `FROM` the base image and adds only what one repository needs: its
+   compilers and build tools, and the two settings files for that repository. Build one per
+   project, so a bot for a Rust project never carries a JDK, and a change to one project's
+   toolchain rebuilds one image.
+
+Neither image contains an agent CLI or a secret:
+
+| What | Where it lives | Why |
+| --- | --- | --- |
+| Amaru Light, Git, `gh`, `amaru-guard` | base image | The same for every project. |
+| Compilers, build tools, linters | project image | Only that project needs them, at its CI's versions. |
+| `amaru.yaml`, `project.yaml` | project image, in `/config` | The settings belong to the image; rebuild after a change. |
+| Agent CLIs and their sign-ins | home volume, installed from the web interface | Their licenses differ, and some cannot be redistributed in an image. They survive a new image. |
+| Tickets, mirror clones, worktrees | state volume at `/data` | The daemon continues every unfinished ticket after a restart. |
+| The bot's token | `GH_TOKEN`, passed when the container starts | Never in an image, a file or a volume. |
+
+## At run time
+
+```text
+ host                                    container  amaru-light-my-project
+                                         +-------------------------------------+
+ GH_TOKEN (the bot's) --- -e GH_TOKEN ---|  amaru serve                        |
+                                         |    agent CLI, then checks           |
+ http://127.0.0.1:8766 ------ -p --------|  web interface on :8765             |
+                                         |                                     |
+ volume my-project-home ------ -v -------|  /home/amaru   agent CLIs, sign-ins |
+ volume my-project-data ------ -v -------|  /data         state_dir: tickets,  |
+                                         |                mirrors, worktrees   |
+                                         +-------------------------------------+
+                                                           |  HTTPS, as the bot account
+                                                           v
+                                                GitHub: the repository or its fork
+```
+
+The web interface is published on the host's loopback only. Several bots run side by side, each
+in its own container with its own volumes and its own host port; inside, every one listens on
+`8765`.
+
+## Before you begin
+
+- Podman or Docker.
+- A GitHub account for the bot, separate from your own, and its token; see
+  [GitHub access](/docs/amaru-light/operate/github-access). Use **your own** bot account: the
+  accounts named in examples and in other people's bots are theirs, and their tokens are not
+  yours to have.
+- For the fork setup, the bot's fork of the repository. On the repository, the label that the
+  daemon picks issues up by.
+
+## Build the project image
+
+<Steps>
+  <Step>
+    ### Inspect the project
+
+    Read the project's agent instructions, build manifests, toolchain pins and CI workflows. Note
+    the toolchain versions CI uses, the system packages it installs, and the one command, or short
+    chain, that validates a change the way CI does. Leave out what a container cannot run, such as
+    a container runtime, a browser, a database or anything that needs secrets.
+  </Step>
+  <Step>
+    ### Write the Containerfile
+
+    Start from the base image, install the toolchain as `root`, and switch back to `amaru`:
+
+    ```dockerfile title="Containerfile"
+    ARG BASE_IMAGE=ghcr.io/amaru-oss/amaru-light:0.1.0
+    FROM ${BASE_IMAGE}
+
+    USER root
+    # The project's toolchain, at the versions its CI uses.
+    RUN microdnf install -y --setopt=install_weak_deps=0 make gcc \
+        && microdnf clean all
+
+    # Git over HTTPS takes its credentials from gh, which reads GH_TOKEN.
+    RUN git config --system credential.https://github.com.helper '' \
+        && git config --system --add credential.https://github.com.helper '!/usr/bin/gh auth git-credential'
+
+    # The settings, where the base image's default command reads them.
+    COPY --chown=amaru:amaru amaru.yaml project.yaml /config/
+
+    USER amaru
+    # Print every tool's version, so a broken install fails the build.
+    RUN /app/bin/amaru --version && git --version && gh --version && make --version
+
+    # The web interface (web.listen in amaru.yaml).
+    EXPOSE 8765
+    ```
+
+    - Build on a release version (`X.Y.Z`, the newest stable one on the
+      [releases](https://github.com/amaru-oss/amaru-light/releases) page) or on `early-access`, and
+      use `nightly` only as a last resort: Amaru Light is in heavy development, and things break. See
+      [Choose an image tag](/docs/amaru-light/operate/run-in-container#choose-an-image-tag).
+    - Install packages with `microdnf`, or copy a toolchain from its official image with
+      `COPY --from=`. Put toolchains under `/opt`, owned by `amaru`.
+    - Extend `PATH` (`ENV PATH=/opt/<tool>/bin:$PATH`) rather than replacing it: the base image
+      puts `/home/amaru/.local/bin`, where agent CLIs are installed, first.
+    - To build for both `amd64` and `arm64`, pick downloads by `uname -m` or `$TARGETARCH`.
+    - Do not install an agent CLI, and never copy a token into the image.
+  </Step>
+  <Step>
+    ### Write the settings
+
+    The [daemon file](/docs/amaru-light/reference/daemon-file) keeps its state on the `/data`
+    volume, listens on all interfaces inside the container, and lets the agents work without
+    asking:
+
+    ```yaml title="amaru.yaml"
+    state_dir: /data
+    bot_login: <your-bot>
+    max_parallel: 1
+
+    web:
+      listen: 0.0.0.0:8765
+
+    agents:
+      codex:
+        driver: codex
+        command: codex
+        args: [--dangerously-bypass-approvals-and-sandbox]
+      claude:
+        driver: claude
+        command: claude
+        args: [--permission-mode, bypassPermissions]
+
+    projects: [project.yaml]
+    ```
+
+    The [project file](/docs/amaru-light/reference/project-file) names the repository and the
+    check command from the first step:
+
+    ```yaml title="project.yaml"
+    repo: <owner>/<repo>
+    base_branch: main
+    fork: <your-bot>/<repo>
+
+    intake:
+      labels: [needs-implementation]
+
+    agent: codex
+
+    checks:
+      - name: check
+        run: make check
+        timeout: 30m
+
+    review:
+      self: same_agent
+      reviewers: [<you>]
+    ```
+  </Step>
+  <Step>
+    ### Build it
+
+    ```sh
+    podman build -t localhost/amaru-light-<project>:dev .
+    ```
+  </Step>
+</Steps>
+
+## Run the bot
+
+<Steps>
+  <Step>
+    ### Start the container
+
+    ```sh
+    export GH_TOKEN=<your bot's token>
+    podman run -d --init --name amaru-light-<project> \
+      -e GH_TOKEN \
+      -p 127.0.0.1:8766:8765 \
+      -v amaru-light-<project>-home:/home/amaru:U \
+      -v amaru-light-<project>-data:/data:U \
+      localhost/amaru-light-<project>:dev
+    ```
+
+    `-e GH_TOKEN` with no value copies the token from your shell, so it is not on the command line.
+    With Docker, drop `:U` and make sure the volumes are owned by uid 1000.
+  </Step>
+  <Step>
+    ### Install and sign in the agent
+
+    Open `http://127.0.0.1:8766`, go to **Agents**, press **Install** for the agent the project
+    uses, then sign it in. The CLI is installed into `~/.local` on the home volume, so it survives
+    a new image. Until the agent is installed and signed in, the bot takes no work.
+  </Step>
+  <Step>
+    ### Check the setup
+
+    ```sh
+    podman exec amaru-light-<project> /app/bin/amaru -c /config/amaru.yaml doctor
+    ```
+  </Step>
+  <Step>
+    ### Give it work
+
+    Label an issue `needs-implementation`, or claim one at once:
+
+    ```sh
+    podman exec amaru-light-<project> /app/bin/amaru -c /config/amaru.yaml claim '<owner>/<repo>#42' --now
+    ```
+
+    Quote the reference: some shells treat `#` specially.
+  </Step>
+</Steps>
+
+To move to a new image, rebuild it, then remove and recreate the container with the same volumes:
+the agent CLIs, their sign-ins and every unfinished ticket carry over.
+
+## Worked examples
+
+[orpiske/amaru-coding-bots](https://github.com/orpiske/amaru-coding-bots) keeps one folder per
+project, `bots/<name>/`, each with a `Containerfile`, `amaru.yaml`, `project.yaml` and a
+`README.md`, built on the base image as this page describes. Its bots cover Rust and Java
+projects, and its `bin/amaru-bot` script wraps the `podman run` above and gives every bot
+its own host port. Copy a folder's shape for your own project.
+
+<Callout type="warn" title="Use your own bot account">
+  Those bots run as their owner's bot account and ask its owner for reviews. To reuse them, fork
+  the repository and run its `scripts/make-it-yours.sh` with your bot account and your login, as
+  its README says.
+</Callout>
+
+Based on [Containerfile](https://github.com/amaru-oss/amaru-light/blob/0.1.0/Containerfile),
+[examples/daemon.yaml](https://github.com/amaru-oss/amaru-light/blob/0.1.0/examples/daemon.yaml),
+[README.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/README.md#safety),
+`src/install.rs`, and the bots in
+[orpiske/amaru-coding-bots](https://github.com/orpiske/amaru-coding-bots).
+
+## Next steps
+
+- [GitHub access](/docs/amaru-light/operate/github-access): create the bot's token.
+- [Run in a container](/docs/amaru-light/operate/run-in-container): the base image's contents
+  and the web interface port.
+- [Web interface](/docs/amaru-light/operate/web-interface): the Agents page and securing access.
+- [How it works](/docs/amaru-light/get-started/how-it-works): what happens to the issue you
+  labelled.

@@ -30,7 +30,7 @@ Amaru Light uses these terms consistently in its documentation, command line and
 | State | Meaning |
 | --- | --- |
 | `QUEUED` | Claimed, waiting for a worker slot. |
-| `WAITING` | Waiting for something that resolves itself, such as a dependency getting a pull request; checked every poll. |
+| `WAITING` | Waiting for something that resolves itself, such as a dependency getting a pull request; checked every poll. Not blocked. |
 | `PREPARING` | Syncing the repository and creating the worktree. |
 | `ANALYZING` | Writing an analysis instead of implementing. |
 | `IMPLEMENTING` | The agent is working on the issue. |

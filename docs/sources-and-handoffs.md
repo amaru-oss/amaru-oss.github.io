@@ -19,6 +19,11 @@ pages and the "Which version am I reading?" table on each product's index page.
 
 The website build does not read either repository. Every fact is copied into MDX.
 
+"Based on" links point at files on amaru-light `main`, never at a commit. amaru-light no longer
+keeps user documentation (it lives here now), so pages cite the code, `examples/`, `Containerfile`,
+`Makefile` or the contributor docs that remain on `main`. Before linking a product file, check that
+it exists on `main`.
+
 ## Precedence
 
 When sources disagree: code and tests, then current architecture docs and the playbook, then
@@ -58,7 +63,8 @@ structure and conventions, never product facts, so it has no conflict with eithe
 | Environment variables | `amaru-light/reference/environment-variables` | `src/settings.rs`, `src/web/mod.rs`, `src/setup.rs`, `guard/src/config.rs` |
 | CLI | `amaru-light/reference/cli` | `src/bin/amaru.rs` |
 | GitHub token and commit author | `amaru-light/operate/github-access` | `src/forge/github.rs`, `docs/coding-bot.md` |
-| Containers | `amaru-light/operate/run-in-container` | `Containerfile`, `packaging/container-entrypoint.sh`, `docs/coding-bot.md` (commands verified against the 0.1.0 image) |
+| Containers: base image, image tags, volumes | `amaru-light/operate/run-in-container` | `Containerfile`, `packaging/container-entrypoint.sh`, `docs/coding-bot.md`, `scripts/image-tags.sh` (commands verified against the 0.1.0 image) |
+| Container model: base and project images, walkthrough | `amaru-light/get-started/containers` | `Containerfile`, `examples/daemon.yaml`, `src/install.rs`, orpiske/amaru-coding-bots `bots/*/` |
 | Web interface | `amaru-light/operate/web-interface` | `src/web/`, `web/src/` |
 | Prompt guard | `amaru-light/operate/prompt-guard` | `src/lifecycle/screen.rs`, `guard/src/config.rs` |
 | Troubleshooting | `amaru-light/operate/troubleshooting` | `src/settings.rs`, `src/bin/amaru.rs`, `src/scheduler.rs`, `src/lifecycle/` |

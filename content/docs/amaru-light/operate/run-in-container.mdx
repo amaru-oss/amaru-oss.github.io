@@ -7,6 +7,8 @@ A container is the recommended way to run the daemon on a server. The agent and 
 the daemon user's permissions; inside a container, that user can reach only what you mount and pass
 in. This tutorial runs the official image with Podman, then shows how to add your project's
 toolchain.
+For why the daemon belongs in a container, and the layered setup with a project image on top, see
+[Run it safely in containers](/docs/amaru-light/get-started/containers).
 
 ## Before you begin
 
@@ -30,6 +32,20 @@ holds:
 It runs as user `amaru` (UID 1000) with home `/home/amaru`, exposes port `8765`, declares a volume at
 `/data`, and starts `amaru --config /config/amaru.yaml serve`. No agent CLI is included; you install
 one from the web page, into the home volume.
+
+## Choose an image tag
+
+Amaru Light is in heavy development, and the code on `main` can break a running bot. Build on one
+of the first two:
+
+1. **A release, `X.Y.Z`.** Check the
+   [releases](https://github.com/amaru-oss/amaru-light/releases) for the newest stable version and
+   use its number, such as `0.1.0`. `0.1` follows the newest `0.1.x`, and `latest` the newest
+   release, so both move without you choosing to upgrade.
+2. **`early-access`.** The newest pre-release build. Each one is also tagged
+   `<version>-early-access`, which you can pin.
+3. **`nightly`.** Only as a last resort: the development code on `main`, built every day, where
+   things break.
 
 ## Write the settings
 
@@ -137,6 +153,8 @@ The product repository has a complete example, the image Amaru Light uses to wor
 prompt that has a coding agent write such an image for your project:
 [coding-bot/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/coding-bot) and
 [docs/coding-bot-prompt.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/docs/coding-bot-prompt.md).
+[Run it safely in containers](/docs/amaru-light/get-started/containers) walks through building and
+running such an image.
 
 ## Upgrade the image
 
@@ -171,11 +189,14 @@ equivalent.
 
 Based on [Containerfile](https://github.com/amaru-oss/amaru-light/blob/0.1.0/Containerfile),
 [packaging/container-entrypoint.sh](https://github.com/amaru-oss/amaru-light/blob/0.1.0/packaging/container-entrypoint.sh),
-[docs/coding-bot.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/docs/coding-bot.md) and
-[examples/daemon.yaml](https://github.com/amaru-oss/amaru-light/blob/0.1.0/examples/daemon.yaml).
+[docs/coding-bot.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/docs/coding-bot.md),
+[examples/daemon.yaml](https://github.com/amaru-oss/amaru-light/blob/0.1.0/examples/daemon.yaml) and
+[scripts/image-tags.sh](https://github.com/amaru-oss/amaru-light/blob/0.1.0/scripts/image-tags.sh).
 
 ## Next steps
 
+- [Run it safely in containers](/docs/amaru-light/get-started/containers): build and run a project
+  image.
 - [Web interface](/docs/amaru-light/operate/web-interface): secure the published port.
 - [Configure coding agents](/docs/amaru-light/get-started/configure-agents): install and sign in an
   agent in the container.

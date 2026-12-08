@@ -44,6 +44,22 @@ make image-check    # build the base image and smoke-test it
 configuration of [Wanaku](https://github.com/wanaku-ai/wanaku): no `unwrap`, `expect`, `panic` or
 `unsafe` outside tests, short functions, and no blocking thread calls.
 
+## Work on the web interface
+
+The page is a separate project in `web/`: React, TypeScript, TanStack Router, Query, Table and Form,
+Tailwind CSS and Radix UI, with this website's design tokens (`web/src/styles/foundations.css`).
+
+```sh
+make web            # build it into web/dist; the next cargo build embeds it
+make web-dev        # live reload, with API requests sent to a daemon on 127.0.0.1:8765
+make web-check      # type check, lint, format check, tests and build, as CI runs them
+```
+
+Start a daemon for `make web-dev` with `make serve CONFIG=...`; set `AMARU_URL` for another address.
+`make install`, `make package` and the container image build the page first. A binary built
+without `web/dist` serves a short note in its place; the API works either way. A debug build reads
+`web/dist` from disk, so `npm run build` is enough to see a change.
+
 ## Tests
 
 - Unit tests live next to the code, for example `src/lifecycle/tests.rs`, `src/scheduler/tests.rs`
