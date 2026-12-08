@@ -6,6 +6,12 @@ description: Requirements for running Amaru Light and three ways to install it, 
 Amaru Light runs as one daemon on a machine you control. Choose how to install it, then continue
 with the [quickstart](/docs/amaru-light/get-started/quickstart).
 
+<Callout type="warn" title="Run it in a container">
+  The agents run unattended with your permissions, and worktrees are not a sandbox. For anything
+  beyond a first try, use the container image with a project image on top; see
+  [Run it safely in containers](/docs/amaru-light/get-started/containers).
+</Callout>
+
 ## Before you begin
 
 - Git and the GitHub CLI (`gh`).
@@ -58,9 +64,10 @@ make image          # localhost/amaru-light:latest
 make image-check    # build it and smoke-test it
 ```
 
-CI also publishes the image to `ghcr.io/amaru-oss/amaru-light` for `amd64` and `arm64`: `latest`
-after a push to `main`, `X.Y.Z` for a release, and `early-access` for the rolling early-access
-build. The image includes `amaru-guard`. See [Run in a container](/docs/amaru-light/operate/run-in-container).
+CI also publishes the image to `ghcr.io/amaru-oss/amaru-light` for `amd64` and `arm64`; its tags are
+listed in [Run in a container](/docs/amaru-light/operate/run-in-container#the-base-image). The image
+includes `amaru-guard`. To add your project's toolchain on top of it, see
+[Run it safely in containers](/docs/amaru-light/get-started/containers).
 
 Based on [packaging/INSTALL.md](https://github.com/amaru-oss/amaru-light/blob/main/packaging/INSTALL.md),
 [src/guard.rs](https://github.com/amaru-oss/amaru-light/blob/main/src/guard.rs) and [Makefile](https://github.com/amaru-oss/amaru-light/blob/main/Makefile).

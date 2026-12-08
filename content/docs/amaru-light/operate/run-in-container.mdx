@@ -1,10 +1,12 @@
 ---
 title: Run in a container
-description: Run Amaru Light from its base container image with settings and state on volumes, and derive a per-project image with your agent CLI and toolchain.
+description: Run Amaru Light from its base container image, with settings in /config, state and agent CLIs on volumes, and the web interface on loopback only.
 ---
 
 A container is the recommended way to run the daemon: worktrees separate changes but are not a
-sandbox. This page covers the base image and a per-project image derived from it.
+sandbox. This page is the reference for the base image and how to run it; the layered setup, with a
+project image on top, is explained in
+[Run it safely in containers](/docs/amaru-light/get-started/containers).
 
 ## Before you begin
 
@@ -13,14 +15,30 @@ token; see [GitHub access](/docs/amaru-light/operate/github-access).
 
 ## The base image
 
-The base image (Fedora Minimal) contains `amaru`, `amaru-guard`, Git, the GitHub CLI, common shell
-tools for the agents (`patch`, `rg`, `find`, `jq`, `which`, `ps`, `less`, `tar`, `gzip`,
-`unzip`) and [ripwire](https://github.com/redhat-et/ripwire), a code map tool. The entrypoint
-activates the ripwire skills for Claude Code and Codex at each start; `AMARU_RIPWIRE_SKILLS=0`
-skips it.
+The base image (Fedora Minimal) contains `amaru`, `amaru-guard`, Git, the GitHub CLI, Node.js and
+npm (to install the agent CLIs), common shell tools for the agents (`patch`, `rg`, `find`, `jq`,
+`which`, `ps`, `less`, `tar`, `gzip`, `unzip`) and
+[ripwire](https://github.com/redhat-et/ripwire), a code map tool. The entrypoint activates the
+ripwire skills for Claude Code and Codex at each start; `AMARU_RIPWIRE_SKILLS=0` skips it.
 
-By default the image runs `amaru --config /config/amaru.yaml serve`. Mount your settings at
-`/config` and a volume at `/data`, with `state_dir: /data`.
+It has no agent CLI and no project toolchain. It runs as the user `amaru` (uid 1000), with
+`HOME=/home/amaru` and `/home/amaru/.local/bin` first on `PATH`.
+
+Image tags: `latest` is the newest release, `nightly` is `main`, and `early-access` is the rolling
+early-access build.
+
+## Settings and volumes
+
+By default the image runs `amaru --config /config/amaru.yaml serve`. Put your settings at
+`/config`, and keep two volumes:
+
+| Path | Holds |
+| --- | --- |
+| `/data` | The daemon state, with `state_dir: /data`: the database, mirror clones and worktrees. |
+| `/home/amaru` | The agent CLIs installed from the web interface's **Agents** page, into `~/.local`, and their sign-ins. |
+
+Recreate the container with the same volumes after a new image: the agents stay installed and
+signed in, and unfinished tickets continue.
 
 ## Reach the web interface
 
@@ -37,23 +55,21 @@ podman run ... -p 127.0.0.1:8765:8765 ...
 
 ## A per-project image
 
-The base image has no agent CLI or project toolchain. Derive one image per project:
-
-<Steps>
-  <Step>Inspect the project: its agent instructions, build manifests and CI, and choose the agent CLI.</Step>
-  <Step>Extend the base image with the toolchain, the agent CLI and a `gh` credential helper.</Step>
-  <Step>Write `amaru.yaml` and the project file from `examples/`, with unattended agent `args`.</Step>
-  <Step>Build and run it with `--init`, `-e GH_TOKEN` and the port published on loopback, then sign the agent in inside the container.</Step>
-  <Step>Verify with `amaru doctor`, then claim a small issue with `claim --now`.</Step>
-</Steps>
-
-To have a coding agent inspect the project and write these files for you, use the prompt in
+Derive one image per project from the base image, with that project's toolchain and settings, and
+install the agent CLI from the web interface rather than into the image. The walkthrough, with an
+example Containerfile, settings and `podman run`, is
+[Run it safely in containers](/docs/amaru-light/get-started/containers). To have a coding agent
+inspect the project and write these files for you, use the prompt in
 [docs/coding-bot-prompt.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/coding-bot-prompt.md).
 
-Based on [Containerfile](https://github.com/amaru-oss/amaru-light/blob/main/Containerfile) and
-[docs/coding-bot-prompt.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/coding-bot-prompt.md).
+Based on [Containerfile](https://github.com/amaru-oss/amaru-light/blob/main/Containerfile),
+[README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md#quick-start),
+[docs/coding-bot-prompt.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/coding-bot-prompt.md) and
+[examples/daemon.yaml](https://github.com/amaru-oss/amaru-light/blob/main/examples/daemon.yaml).
 
 ## Next steps
 
+- [Run it safely in containers](/docs/amaru-light/get-started/containers): build and run a project
+  image.
 - [Web interface](/docs/amaru-light/operate/web-interface): secure the published port.
 - [Troubleshooting](/docs/amaru-light/operate/troubleshooting#containers): container-specific fixes.
