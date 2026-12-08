@@ -30,7 +30,8 @@ Available in every page without an import; they are registered in `components/md
 | `<Tabs items={['A', 'B']}>` with `<Tab value="A">` | The same task done two ways, such as Podman and Docker | — |
 | `<Files>`, `<Folder name defaultOpen>`, `<File name>` | A directory tree | `amaru/architecture/building-blocks.mdx` |
 | `<Accordions>` with `<Accordion title>` | Optional detail most readers skip | — |
-| Markdown image `![alt](/images/x.png)` | Screenshots and diagrams; rendered with zoom. Put files in `public/`. | — |
+| Markdown image `![alt](/images/x.png)` | Screenshots and diagrams; rendered with zoom. Put files in `public/`. | `amaru/get-started/status-and-roadmap.mdx` |
+| `<Figure caption="...">` around a Markdown image | A screenshot with a frame and a caption; the image keeps its zoom and alt text. Leave a blank line after the opening tag and before the closing one. | `amaru-light/get-started/configure-agents.mdx` |
 | Markdown tables | Parallel facts: keys, states, commands | most reference pages |
 
 Use callouts sparingly: one or two per page. A plain short list of steps does not need `<Steps>`.
@@ -61,3 +62,16 @@ Use callouts sparingly: one or two per page. A plain short list of steps does no
   a component tag and Markdown content.
 - HTML comments (`<!-- -->`) are not valid MDX; use `{/* comment */}`.
 - Inside a Markdown table, escape `|` in code as `\|`.
+
+## Screenshots
+
+- Capture the product's real web interface, at the version the pages document, never a mock-up.
+  Use a 1440×900 viewport, the light theme, and representative data from public repositories.
+- Before saving, check for tokens, e-mail addresses, private repository names and personal paths;
+  pick another screen or crop if any appear.
+- Save as WebP under `public/images/<product>/` with a kebab-case name for the screen
+  (`agents.webp`), at most about 150 KB: `magick in.png -quality 82 -define webp:method=6 out.webp`.
+- Wrap each one in `<Figure caption="...">`. The alt text says what the image shows, including the
+  states and values that matter; the caption says why it is there.
+- Record where screenshots came from in `docs/sources-and-handoffs.md`, and retake them when a
+  release changes the screen.
