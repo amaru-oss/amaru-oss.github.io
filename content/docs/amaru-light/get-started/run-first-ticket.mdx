@@ -59,6 +59,12 @@ have an agent turn at once. It then goes through these states:
 The **Tickets** page shows every ticket with its state, project, agent and pull request, and updates
 live. Open a ticket to see its page.
 
+<Figure caption="The Tickets page after an analyze-only ticket finished: its counters, filters and one done ticket.">
+
+![The Tickets page with counters In progress 0, Awaiting review 0, Needs you 0 and Finished 1, filters for state, project, agent, origin and goal, and one row for amaru-oss/amaru-light#71 with agent claude, goal analyze and state done.](/images/amaru-light/tickets-done.webp)
+
+</Figure>
+
 ## Read the ticket page
 
 The ticket page has the ticket's actions, its details (branch, worktree, agent, fix and review
@@ -69,6 +75,12 @@ The timeline shows state changes, check results, comments and the agent's work. 
 each tool call shows its input and output, folded under the tool's name; turn on **Verbose** to see
 tool and bookkeeping events. Codex, OpenCode and IBM Bob show the tool or command name without its
 input and output.
+
+<Figure caption="A Claude Code tool call opened on the timeline: the command the agent ran, then its output.">
+
+![A ticket's timeline: state changes queued to preparing to analyzing, Passed the guard, the agent session, four Bash tool calls with one expanded to show its command and output in a scrolling box, then the agent's closing message.](/images/amaru-light/timeline-tool.webp)
+
+</Figure>
 
 On the command line, the same events are available:
 
