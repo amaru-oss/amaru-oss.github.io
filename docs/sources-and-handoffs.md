@@ -16,6 +16,11 @@ pages and the "Which version am I reading?" table on each product's index page.
 
 The website build does not read either repository. Every fact is copied into MDX.
 
+"Based on" links point at files on amaru-light `main`, never at a commit. amaru-light no longer
+keeps user documentation (it lives here now), so pages cite the code, `examples/`, `Containerfile`,
+`Makefile` or the contributor docs that remain on `main`. Before linking a product file, check that
+it exists on `main`.
+
 ## Precedence
 
 When sources disagree: code and tests, then current architecture docs and the playbook, then

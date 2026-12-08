@@ -61,9 +61,9 @@ export AMARU_WEB_TOKEN="$(openssl rand -hex 24)"
 The page asks for the token once; API clients send it as `Authorization: Bearer <token>`. The page
 does not use HTTPS itself, and sends a strict content security policy (scripts and styles only from
 the page itself); put a reverse proxy in front of it if the token crosses a network you do
-not trust. The JSON API is listed in [docs/web-ui.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/web-ui.md#the-api).
+not trust. The JSON API is defined in [src/web/api.rs](https://github.com/amaru-oss/amaru-light/blob/main/src/web/api.rs).
 
-Based on [docs/web-ui.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/web-ui.md) and `web/src/`.
+Based on [src/web/mod.rs](https://github.com/amaru-oss/amaru-light/blob/main/src/web/mod.rs) and `web/src/`.
 
 ## Next steps
 
