@@ -24,8 +24,23 @@ ripwire skills for Claude Code and Codex at each start; `AMARU_RIPWIRE_SKILLS=0`
 It has no agent CLI and no project toolchain. It runs as the user `amaru` (uid 1000), with
 `HOME=/home/amaru` and `/home/amaru/.local/bin` first on `PATH`.
 
-Image tags: `latest` is the newest release, `nightly` is `main`, and `early-access` is the rolling
-early-access build.
+## Choose an image tag
+
+Amaru Light is in heavy development, and changes on `main` can break a running bot. Build on a
+tag that names what you get, one of the first two:
+
+1. **`early-access`.** The newest early-access build, published by hand ahead of a release; each
+   one is also tagged `<version>-early-access`, which you can pin. Until the first release, this is
+   the tag to use.
+2. **A release, `X.Y.Z`.** Check the
+   [releases](https://github.com/amaru-oss/amaru-light/releases) for the newest stable version and
+   use its number, for example `ghcr.io/amaru-oss/amaru-light:X.Y.Z`. `X.Y` follows the newest patch
+   of that release.
+3. **`latest`.** Only as a last resort. It moves to every new release without you choosing to
+   upgrade, so a rebuild can pick up a breaking change.
+
+`nightly` (also `nightly-YYYYMMDD` and the commit SHA) is built from `main` after every push and
+once a day. It is meant for trying unreleased changes, not for a bot you rely on.
 
 ## Settings and volumes
 
@@ -64,8 +79,9 @@ inspect the project and write these files for you, use the prompt in
 
 Based on [Containerfile](https://github.com/amaru-oss/amaru-light/blob/main/Containerfile),
 [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md#quick-start),
-[docs/coding-bot-prompt.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/coding-bot-prompt.md) and
-[examples/daemon.yaml](https://github.com/amaru-oss/amaru-light/blob/main/examples/daemon.yaml).
+[docs/coding-bot-prompt.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/coding-bot-prompt.md),
+[examples/daemon.yaml](https://github.com/amaru-oss/amaru-light/blob/main/examples/daemon.yaml) and
+[scripts/image-tags.sh](https://github.com/amaru-oss/amaru-light/blob/main/scripts/image-tags.sh).
 
 ## Next steps
 

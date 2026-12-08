@@ -64,9 +64,10 @@ make image          # localhost/amaru-light:latest
 make image-check    # build it and smoke-test it
 ```
 
-CI also publishes the image to `ghcr.io/amaru-oss/amaru-light` for `amd64` and `arm64`; its tags are
-listed in [Run in a container](/docs/amaru-light/operate/run-in-container#the-base-image). The image
-includes `amaru-guard`. To add your project's toolchain on top of it, see
+CI also publishes the image to `ghcr.io/amaru-oss/amaru-light` for `amd64` and `arm64`. Use the
+`early-access` tag or a release version rather than `latest`; see
+[Choose an image tag](/docs/amaru-light/operate/run-in-container#choose-an-image-tag). The image includes
+`amaru-guard`. To add your project's toolchain on top of it, see
 [Run it safely in containers](/docs/amaru-light/get-started/containers).
 
 Based on [packaging/INSTALL.md](https://github.com/amaru-oss/amaru-light/blob/main/packaging/INSTALL.md),
