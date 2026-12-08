@@ -1,0 +1,133 @@
+---
+title: Changelog
+description: What changed in each Amaru Light release, newest first, with the features, fixes and security changes that matter to people who run the daemon.
+icon: History
+---
+
+Each release of Amaru Light, newest first. Entries describe what changes for you when you run the
+daemon. The complete commit list of each release is on its GitHub release page, and new releases are
+announced on [GitHub Releases](https://github.com/amaru-oss/amaru-light/releases).
+
+## 0.1.0 (2026-12-08)
+
+The first public release.
+[Release page](https://github.com/amaru-oss/amaru-light/releases/tag/0.1.0) ·
+archives for Linux and macOS (x86-64 and ARM64) ·
+image `ghcr.io/amaru-oss/amaru-light:0.1.0` (`amd64`, `arm64`) ·
+[install it](/docs/amaru-light/get-started/install).
+
+### Highlights
+
+- **A daemon that turns issues into pull requests.** `amaru serve` claims GitHub issues by label or
+  assignee, works each one in its own worktree with one coding agent session, runs your checks,
+  opens a pull request and answers review feedback until you merge. It never merges.
+- **Four coding agents.** Claude Code, Codex, OpenCode and IBM Bob Shell, each installed and signed
+  in from the web page, and switchable per project or per ticket.
+- **A new web interface.** Built with React and the Amaru design system, with light and dark themes,
+  live updates, search and a <kbd>Ctrl</kbd>+<kbd>K</kbd> palette.
+- **Amaru Guard.** A local classifier screens issue and review text for prompt injection before an
+  agent reads it.
+
+### Features
+
+- **Work intake.** Autonomous intake by label or assignee, priority labels and skip labels;
+  `amaru drain` for a milestone; `amaru claim` for one issue; Jira issues with the code on GitHub;
+  tests for another repository's issues and pull requests (`tickets_from`).
+- **Analysis mode.** An issue can be analyzed and answered with a comment instead of implemented,
+  with **Analyze only** on the web page, `claim --analyze`, or a project's `intake.analyze_label`.
+  Label-driven analysis is off unless a project sets that label.
+- **Ticket lifecycle.** Thirteen states from `QUEUED` to `DONE`, stored in SQLite, with a progress
+  log per ticket. A restart continues every unfinished ticket where it stopped.
+- **Dependencies.** An issue that depends on another waits (`WAITING`) until that one has a pull
+  request, then stacks its branch on it.
+- **Steering.** Guide an agent with free-form directions inside its own session, unblock, cancel,
+  skip checks once, or publish a blocked ticket's committed work, from the web page or the CLI.
+- **Review handling.** The bot reacts to each comment it picks up, answers line comments in their
+  threads, fixes failing CI, and rebases when a review asks or the pull request conflicts. Optional
+  self-review by the same or another agent.
+- **Blocked tickets resume on a reply.** A comment from one of the project's reviewers on a blocked
+  issue resumes it, with the comment as directions.
+- **Agent setup.** Install agent CLIs from the web page; per-agent `setup` steps and an
+  `instructions` file applied at every start; sign-in by browser flow, device code or API key.
+- **Web interface.** Tickets with filters and counters, a ticket timeline with every event kind,
+  tool input and output on the timeline for Claude Code, review feedback and pending guidance on the
+  ticket page, project pages with every setting and its key, an Agents page, a Disk page and a
+  Settings page.
+- **Worktrees.** See every worktree and its size, and delete left-over ones from the Disk page or
+  with `amaru clean`.
+
+### Improvements
+
+- **Retries by time.** A failing ticket rests 1, 5, 15 and 60 minutes before it is tried again, and
+  blocks only after the fifth error in a row. Agent CLI failures count as such errors.
+- **Timeouts.** A turn that reaches `step_timeout` is resumed up to twice; an agent that writes no
+  valid result file is asked twice.
+- **Flaky checks.** A failing local check runs again before a fix round is spent; one that passes the
+  second time is reported as flaky in the pull request.
+- **A second opinion.** When a check still fails after `max_fix_rounds`, another signed-in agent gets
+  one turn before the ticket blocks.
+- **Up-to-date branches.** Before every push, the branch is rebased onto the latest base, and
+  unfinished rebases and merge commits are repaired.
+- **Cleaner pull requests.** Files the agent did not list as part of the change, such as build output
+  and logs, are kept out of the pull request.
+- **Fewer needless stops.** The agent gets a role that tells it what Amaru does for it; a blocked
+  report without a real blocker (a decision, access, an external dependency or an unsafe action) is
+  sent back to the agent up to twice.
+- **Checks free their worker slot.** Checks run without a worker slot, so another ticket's agent can
+  work meanwhile, and a restart resumes checks instead of running them all again.
+
+### Bug fixes
+
+- A ticket whose merged pull request closes the issue is marked `DONE`, not `CANCELLED`; a pull
+  request closed without merging cancels the ticket and frees its worktree.
+- No work is given to an agent whose CLI is not installed or not signed in.
+- A stuck agent no longer holds a worker slot forever, and Codex reconnect notices do not count as
+  progress.
+- Remotes rewritten by a Git `insteadOf` rule no longer block tickets.
+- The daemon, not the agent, sets up the fork.
+- The daemon keeps working when the bot cannot label issues.
+- Orphaned processes are reaped when the daemon runs as process 1 in a container.
+- Starting a process retries on `Text file busy`.
+- A labelled issue is analyzed only once.
+
+### Security
+
+- **Amaru Guard** (`amaru-guard`), a local ONNX prompt injection classifier, checks issue text and
+  review feedback before the agent reads it, and optionally failed check output. It is on by default;
+  flagged text blocks the ticket until a person lets it through. See
+  [Prompt guard](/docs/amaru-light/operate/prompt-guard).
+- The web interface's API requires an `x-amaru-action` header on every change, and a bearer token
+  when `AMARU_WEB_TOKEN` is set. The daemon warns when it listens beyond loopback without a token.
+- Only feedback from the logins in `review.reviewers` reaches the agent, and the bot's own comments
+  never do.
+
+### Documentation
+
+- User documentation moved to this site; the product repository keeps the architecture, development
+  and release documents.
+- New pages on when the bot stops for a person, and a prompt that sets up a per-project coding bot
+  image.
+
+### Operations
+
+- Release archives for four targets, each with an installer, and `checksums_sha256.txt`. The assets
+  are not signed.
+- The container image `ghcr.io/amaru-oss/amaru-light` for `amd64` and `arm64`, tagged `0.1.0`, `0.1`
+  and `latest`; `nightly` and `early-access` images are published from `main`.
+- The image runs as user `amaru` with home `/home/amaru`. Images built before 0.1.0 used another
+  user and home; mount an existing home volume at `/home/amaru`.
+- The v1 runtime is removed. Settings from before the `amaru` daemon do not load: the daemon stops
+  with an `unknown field` error.
+
+### Upgrade notes
+
+This is the first release, so there is no earlier release to upgrade from. If you ran a pre-release
+build, check the image user change and the removal of the v1 settings under Operations.
+
+Based on the [0.1.0 release notes](https://github.com/amaru-oss/amaru-light/releases/tag/0.1.0) and
+the [0.1.0 source](https://github.com/amaru-oss/amaru-light/tree/0.1.0).
+
+## Next steps
+
+- [Install](/docs/amaru-light/get-started/install): set up the latest release.
+- [Run in a container](/docs/amaru-light/operate/run-in-container): use the release image.
