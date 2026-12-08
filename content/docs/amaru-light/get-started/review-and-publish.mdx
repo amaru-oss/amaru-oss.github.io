@@ -1,0 +1,91 @@
+---
+title: Review and publish the work
+description: Review an Amaru Light pull request, send feedback the agent acts on, watch it fix CI and conflicts, and merge it yourself to finish the ticket.
+---
+
+Amaru Light opens the pull request; you decide whether it merges. This tutorial walks through the
+pull request the daemon opened, getting changes made through review, and finishing the ticket.
+
+## Before you begin
+
+- A ticket in `AWAITING_REVIEW` with an open pull request, from
+  [Run your first ticket](/docs/amaru-light/get-started/run-first-ticket).
+- Your GitHub login in the project's `review.reviewers`. Feedback from anyone else never reaches the
+  agent.
+
+## Read the pull request
+
+The bot opens the pull request from the ticket's branch (`amaru/…` by default) against
+`base_branch`, or from its fork when the project has `fork`. The description has these parts:
+
+- `Closes #42`, linking the issue, or `Part of #42` when the agent reports that the change does not
+  finish it.
+- **Summary**: what the agent changed.
+- **Decisions to review**: the choices the agent made where the issue was silent or ambiguous. Read
+  these first; they are where the change is most likely to differ from what you meant.
+- **Commits**, and **Verification**: each check, and whether one looked flaky or the checks were
+  skipped.
+
+Before every push, the daemon fetches the base branch and rebases the ticket's branch onto it if the
+base moved, so the pull request starts up to date. Only the files the agent listed as part of the
+change are kept: build output, logs and scratch files the agent left behind are taken out of the
+branch.
+
+## Ask for changes
+
+Review the pull request as you would any other: line comments, a review that requests changes, or a
+comment on the pull request. On its next poll the daemon:
+
+1. reacts to each comment it picks up with 👍 (`review.reaction`), so you can see it was read;
+2. moves the ticket to `ADDRESSING_REVIEW` and gives the feedback to the agent, in the same session
+   that wrote the change;
+3. runs the checks, pushes the new commits, replies in each line-comment thread, and posts one
+   comment that sums up what was addressed;
+4. returns the ticket to `AWAITING_REVIEW`.
+
+The agent changes the code where the feedback is right and explains briefly where it is not. A
+ticket gets up to `review.max_rounds` (5) rounds.
+
+Review text passes through the [prompt guard](/docs/amaru-light/operate/prompt-guard) first. Text
+the guard flags stops the ticket instead of reaching the agent.
+
+## CI and conflicts
+
+You do not have to point out failing CI. With `review.fix_ci` (on by default), failed check runs on
+the pull request's head commit are feedback too. When the pull request conflicts with its base, or a
+review asks for a rebase, the agent rebases the branch onto the freshly fetched base; it never merges
+the base into the branch. The daemon pushes the rewritten branch with `--force-with-lease`.
+
+## Finish the ticket
+
+The daemon never merges. When you are satisfied:
+
+- **Merge the pull request.** The ticket becomes `DONE` and its worktree is deleted. The branch and
+  the pull request stay on GitHub.
+- **Close it without merging.** The ticket becomes `CANCELLED` and its worktree is freed.
+
+If a ticket blocks with its work already committed, for example after it ran out of fix rounds on a
+check you know is broken, you can still deliver the work: **Publish** on the ticket page, or
+`./amaru publish <ticket>`, runs the checks, pushes the branch and opens or updates the pull request
+without another agent turn. Use **Skip checks** first to publish without running them; the pull
+request then says the checks were skipped.
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Your comments get no reaction and no round starts | Your login is not in `review.reviewers`, or the comment came from the bot's own account. |
+| The ticket blocks after review rounds | It used up `review.max_rounds`; guide it, or finish the change yourself. |
+| Rounds stop with a guard message | The prompt guard flagged the review text. See [A flagged issue](/docs/amaru-light/operate/prompt-guard#a-flagged-issue). |
+
+Based on [src/lifecycle/steps.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/lifecycle/steps.rs),
+[src/lifecycle/review.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/lifecycle/review.rs),
+[src/forge/github.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/forge/github.rs) and
+[prompts/address_review.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/prompts/address_review.md).
+
+## Next steps
+
+- [Handle reviews and CI](/docs/amaru-light/use/handle-reviews): rounds, rebases and self-review in
+  detail.
+- [Steer tickets](/docs/amaru-light/use/steer-tickets): guide, skip checks and publish.
+- [Run in a container](/docs/amaru-light/operate/run-in-container): run the daemon for real.

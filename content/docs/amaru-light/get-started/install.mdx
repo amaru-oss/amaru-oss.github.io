@@ -1,69 +1,165 @@
 ---
 title: Install
-description: Requirements for running Amaru Light and three ways to install it, by building from source, from a package archive, or with the container image.
+description: Install Amaru Light 0.1.0 from a release archive on Linux or macOS, check the download, and confirm amaru and amaru-guard run before you configure them.
 ---
 
-Amaru Light runs as one daemon on a machine you control. Choose how to install it, then continue
-with the [quickstart](/docs/amaru-light/get-started/quickstart).
+This tutorial installs Amaru Light 0.1.0 from its release archive and checks that it runs on your
+machine. At the end you have the `amaru` daemon, the `amaru-guard` prompt guard and example settings
+in one directory. Configuring them is the [next tutorial](/docs/amaru-light/get-started/set-up-project).
 
 ## Before you begin
 
-- Git and the GitHub CLI (`gh`).
-- A GitHub token for a bot account, exported as `GH_TOKEN`. Run `gh auth setup-git` once so Git
-  pushes with that token. Which token to create depends on direct or fork pushes; see
-  [GitHub access](/docs/amaru-light/operate/github-access).
-- At least one agent CLI, signed in as the user that runs the daemon: `claude` (Claude Code),
-  `codex` (Codex CLI) or `bob` (IBM Bob, with `BOB_API_KEY`). It must be allowed to run the
-  project's build and tests without asking.
-- `amaru-guard`, the [prompt guard](/docs/amaru-light/operate/prompt-guard), on `PATH`. Its first
-  start downloads a model of about 300 MB from Hugging Face.
-- Rust, to build from source. `rust-toolchain.toml` pins the release.
+- **A supported platform.** 0.1.0 ships archives for these four targets; there is no Windows build.
 
-## Build from source
+  | System | CPU | Target in the archive name |
+  | --- | --- | --- |
+  | Linux (glibc) | x86-64 | `x86_64-unknown-linux-gnu` |
+  | Linux (glibc) | ARM64 | `aarch64-unknown-linux-gnu` |
+  | macOS | Apple silicon | `aarch64-apple-darwin` |
+  | macOS | Intel | `x86_64-apple-darwin` |
 
-```sh
-make install                  # builds target/release/amaru
-cargo build -p amaru-guard    # builds the prompt guard, a separate crate in guard/
-```
+  Linux builds need a glibc at least as new as the build machine's. On an older system, use the
+  [container image](/docs/amaru-light/operate/run-in-container) or build from source.
+- **The tools the daemon calls.** Git and the GitHub CLI (`gh`). SQLite is built into `amaru`.
+- **At least one coding agent CLI**: Claude Code, Codex, OpenCode or IBM Bob.
+  [Configure coding agents](/docs/amaru-light/get-started/configure-agents) covers installing and
+  signing them in; you can do that after this tutorial.
+- **About 300 MB of disk and access to Hugging Face** for the prompt guard model, which the daemon
+  downloads on its first start.
 
-Put both binaries on `PATH`. Where the guard's build cannot download ONNX Runtime, build it with
-`--no-default-features --features load-dynamic` and point `ORT_DYLIB_PATH` at a
-`libonnxruntime.so` 1.20 when it runs.
+Rust and Node.js are not needed to run a release.
 
-## Install from a package
+## Download and check the archive
 
-```sh
-make package
-# Optional: another target, with the toolchain and linker installed:
-make package TARGET=x86_64-unknown-linux-musl
-scripts/test-package.sh dist/amaru-<version>-<target>.tar.gz
-```
-
-The archive holds the binaries, the example settings, an installer and `INSTALL.md`, and no
-database, credentials or checkouts. On the target machine:
+Pick the target for your machine from the table, then download its archive and the checksum file
+from the [0.1.0 release](https://github.com/amaru-oss/amaru-light/releases/tag/0.1.0):
 
 ```sh
-./install.sh                    # or: ./install.sh "$HOME/bot/amaru"
+VERSION=0.1.0
+TARGET=x86_64-unknown-linux-gnu   # or aarch64-unknown-linux-gnu, aarch64-apple-darwin, x86_64-apple-darwin
+curl -fsSLO "https://github.com/amaru-oss/amaru-light/releases/download/$VERSION/amaru-$VERSION-$TARGET.tar.gz"
+curl -fsSLO "https://github.com/amaru-oss/amaru-light/releases/download/$VERSION/checksums_sha256.txt"
 ```
 
-No sudo is needed, and the installer refuses to overwrite a nonempty directory. The `amaru`
-launcher it installs uses `config/amaru.yaml` unless you pass `--config`. Linux GNU builds need a
-glibc at least as new as the build machine's; for older systems build a musl target.
+Check the archive against the published checksum:
 
-## Use the container image
+<Tabs items={['Linux', 'macOS']}>
+  <Tab value="Linux">
+    ```sh
+    grep " amaru-$VERSION-$TARGET.tar.gz\$" checksums_sha256.txt | sha256sum -c -
+    ```
+  </Tab>
+  <Tab value="macOS">
+    ```sh
+    grep " amaru-$VERSION-$TARGET.tar.gz\$" checksums_sha256.txt | shasum -a 256 -c -
+    ```
+  </Tab>
+</Tabs>
+
+The command prints `amaru-0.1.0-<target>.tar.gz: OK`. The release assets are not signed; the
+checksum is the only integrity check.
+
+## Run the installer
+
+Unpack the archive and run its installer:
 
 ```sh
-make image          # localhost/amaru-light:latest
-make image-check    # build it and smoke-test it
+tar -xzf "amaru-$VERSION-$TARGET.tar.gz"
+cd "amaru-$VERSION-$TARGET"
+./install.sh                      # installs in ~/.local/share/amaru
 ```
 
-CI also publishes the image to `ghcr.io/amaru-oss/amaru-light` for `amd64` and `arm64`. The image
-includes `amaru-guard`. See [Run in a container](/docs/amaru-light/operate/run-in-container).
+To install elsewhere, pass a new or empty directory: `./install.sh "$HOME/bot/amaru"`. The
+installer needs no sudo. It first runs `bin/amaru --version`, so an archive for the wrong system
+fails before anything is copied. It then copies the files and checks that the data directory is
+writable:
 
-Based on [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md#requirements), [packaging/INSTALL.md](https://github.com/amaru-oss/amaru-light/blob/main/packaging/INSTALL.md),
-[docs/prompt-guard.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/prompt-guard.md#building-it) and `Makefile`.
+```text
+amaru 0.1.0
+
+Installed in /home/you/.local/share/amaru
+Edit config/amaru.yaml and config/project.yaml there.
+Check: "/home/you/.local/share/amaru/amaru" doctor
+Start: "/home/you/.local/share/amaru/amaru" serve
+```
+
+The installer refuses a directory that is not empty, so it never overwrites settings or data.
+
+## What was installed
+
+<Files>
+  <Folder name="~/.local/share/amaru" defaultOpen>
+    <File name="amaru (the launcher you run)" />
+    <Folder name="bin" defaultOpen>
+      <File name="amaru" />
+      <File name="amaru-guard" />
+    </Folder>
+    <Folder name="config" defaultOpen>
+      <File name="amaru.yaml (the daemon file)" />
+      <File name="project.yaml (one project file)" />
+      <Folder name="data (the state directory)" />
+    </Folder>
+    <File name="INSTALL.md" />
+    <File name="README.md" />
+    <File name="TARGET" />
+    <File name="VERSION" />
+  </Folder>
+</Files>
+
+Run the top-level `amaru` launcher, not `bin/amaru`. It puts `bin/` on `PATH`, so the daemon finds
+`amaru-guard`, and adds `--config <installation>/config/amaru.yaml` unless you pass `-c` or
+`--config` yourself.
+
+## Check the installation
+
+```sh
+cd ~/.local/share/amaru
+./amaru --version          # amaru 0.1.0
+bin/amaru-guard --version  # amaru-guard 0.1.0
+```
+
+`./amaru doctor` checks the settings, Git, `gh`, the agent CLIs and the prompt guard. It reports
+failures until you finish the next two tutorials; that is expected.
+
+## Other ways to install
+
+<Accordions>
+  <Accordion title="Container image">
+    `ghcr.io/amaru-oss/amaru-light:0.1.0` runs on `amd64` and `arm64` and is the recommended way to
+    run the daemon on a server. See [Run in a container](/docs/amaru-light/operate/run-in-container).
+  </Accordion>
+  <Accordion title="Build from source">
+    From a checkout of the `0.1.0` tag, with the Rust toolchain from `rust-toolchain.toml` and
+    Node.js 22 for the web page, `make install` builds `amaru` and `amaru-guard`, and `make package`
+    builds an archive like the release ones. See
+    [Development](/docs/amaru-light/contributing/development).
+  </Accordion>
+</Accordions>
+
+## Upgrades and removal
+
+0.1.0 is the first release, so there is nothing to upgrade from. The installer only writes to a new
+or empty directory and has no upgrade or uninstall command. Your settings and state are in the
+installation's `config/` directory; deleting the installation directory removes everything.
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| `install.sh` fails at `amaru --version` | The archive does not match the system or CPU, or the glibc is too old. Check `uname -sm` and the target. |
+| `Destination must be a new or empty directory` | Pass another directory, or remove the old installation after saving `config/`. |
+| `The data directory is not writable` | Install in a directory your user owns. |
+| `sha256sum` reports `FAILED` | Download the archive again; do not install it. |
+
+Based on [packaging/install.sh](https://github.com/amaru-oss/amaru-light/blob/0.1.0/packaging/install.sh),
+[packaging/launch.sh](https://github.com/amaru-oss/amaru-light/blob/0.1.0/packaging/launch.sh),
+[packaging/INSTALL.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/packaging/INSTALL.md) and the
+[0.1.0 release assets](https://github.com/amaru-oss/amaru-light/releases/tag/0.1.0).
 
 ## Next steps
 
-- [Quickstart](/docs/amaru-light/get-started/quickstart): configure and start the daemon.
-- [GitHub access](/docs/amaru-light/operate/github-access): create the bot's token.
+- [Set up your first project](/docs/amaru-light/get-started/set-up-project): connect GitHub and
+  write the settings.
+- [Configure coding agents](/docs/amaru-light/get-started/configure-agents): install and sign in an
+  agent CLI.
+- [Run in a container](/docs/amaru-light/operate/run-in-container): the same release as an image.

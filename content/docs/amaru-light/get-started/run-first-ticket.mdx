@@ -1,0 +1,130 @@
+---
+title: Run your first ticket
+description: Claim an issue in Amaru Light, follow the ticket from queued to pull request on the web page and the command line, and handle retries and blocks.
+---
+
+This tutorial gives Amaru Light one issue and follows it until the pull request opens. You will claim
+the issue, watch the agent work on the ticket's timeline, and learn what happens when something goes
+wrong.
+
+## Before you begin
+
+- A daemon running with `amaru serve`, a [project](/docs/amaru-light/get-started/set-up-project) and
+  an [agent that is signed in](/docs/amaru-light/get-started/configure-agents).
+- A small, clear issue in the project's repository. A focused bug fix or a documentation change is a
+  good first ticket. The agent works from what the issue says, so state the expected result.
+
+## Claim the issue
+
+A **ticket** is the daemon's record of one issue it works on. Its ID is the daemon's own number, not
+the issue number. There are three ways to create one:
+
+- **Label it.** Add the project's intake label, `amaru` in the examples, to the issue. The daemon picks
+  it up on its next poll (every `poll_interval`, 60 seconds by default).
+- **From the web page.** Choose **Claim issue**, paste `owner/name#42` or the issue URL, and choose
+  **Claim**. You can pick another agent, or **Analyze only** to get a written analysis instead of a
+  change.
+- **From the command line**, while the daemon runs:
+
+  ```sh
+  ./amaru claim 'owner/name#42'
+  ```
+
+  ```text
+  queued owner/name#42 as ticket 1
+  ```
+
+  Quote the reference: `#` starts a comment in most shells.
+
+<Figure caption="The Claim issue dialog takes an issue reference or URL, an agent, and the Analyze only switch.">
+
+![The Claim an issue dialog of Amaru Light with an Issue field that accepts owner/name#42, an issue URL or a Jira key, an Agent list set to Project default, an Analyze only switch, and Cancel and Claim buttons.](/images/amaru-light/claim-dialog.webp)
+
+</Figure>
+
+## Watch it move
+
+The ticket starts as `QUEUED` and waits for a worker slot; at most `max_parallel` tickets (1 or 2)
+have an agent turn at once. It then goes through these states:
+
+| State | What happens |
+| --- | --- |
+| `PREPARING` | The daemon syncs a mirror clone of the repository, creates the ticket's branch and worktree, adds the `amaru:working` label and comments on the issue: "Amaru is working on this issue on branch `amaru/…`." |
+| `IMPLEMENTING` | The agent works in the worktree, in one session, and writes `.amaru/result.json` when it is done. |
+| `CHECKING` | The daemon runs the project's checks. A failure goes back to the same session, up to `max_fix_rounds` (3) times. |
+| `SELF_REVIEW` | Only with `review.self` set: the diff is reviewed before it is published. |
+| `PUBLISHING` | The daemon rebases on the latest base if it moved, pushes the branch and opens the pull request. |
+| `AWAITING_REVIEW` | The pull request is open; the ticket holds no worker slot. |
+
+The **Tickets** page shows every ticket with its state, project, agent and pull request, and updates
+live. Open a ticket to see its page.
+
+## Read the ticket page
+
+The ticket page has the ticket's actions, its details (branch, worktree, agent, fix and review
+rounds against the project's limits) and its **timeline**: every event the daemon recorded, newest
+last, as it happens.
+
+The timeline shows state changes, check results, comments and the agent's work. For Claude Code,
+each tool call shows its input and output, folded under the tool's name; turn on **Verbose** to see
+tool and bookkeeping events. Codex, OpenCode and IBM Bob show the tool or command name without its
+input and output.
+
+On the command line, the same events are available:
+
+```sh
+./amaru status              # the 30 most recent tickets
+./amaru status --ticket 1   # every event of ticket 1
+```
+
+```text
+   1  IMPLEMENTING       owner/name#42
+```
+
+The daemon's own log goes to standard error of `amaru serve`: one line per state change, agent
+turn, command and check result.
+
+## When a ticket stops
+
+Not every problem stops a ticket. The daemon handles these by itself:
+
+- **Errors that pass on their own**, such as an API outage, a rate limit or an agent CLI that fails:
+  the ticket rests 1, 5, 15 and 60 minutes after errors in a row, and blocks only after the fifth.
+- **A turn that reaches `step_timeout`** (45 minutes by default) is resumed up to twice, asking the
+  agent to commit what is ready and go on.
+- **A local check that fails** is run again before a fix round is spent; one that passes the second
+  time is reported as flaky in the pull request.
+- **A check that still fails after the fix rounds** goes to another signed-in agent for one turn
+  before the ticket stops.
+- **An issue that depends on another** (`Depends on #12` or `Blocked by #12` in its body) is
+  `WAITING` until #12 has a pull request, then stacks on its branch.
+
+When the daemon needs a person, the ticket is `BLOCKED`. It adds the `amaru:blocked` label and
+comments on the issue with the reason, for example a decision the issue leaves open, missing access,
+or a risk the agent will not take. To continue:
+
+- Remove the `amaru:blocked` label, choose **Unblock** on the ticket page, or run
+  `./amaru unblock <ticket>`.
+- Answer on the issue: a comment from one of the project's `review.reviewers` resumes the ticket with
+  the comment as directions for the agent (GitHub issues only).
+- Send directions with **Guide** on the ticket page, or `./amaru guide <ticket> "..."`.
+
+More ways to steer a ticket are in [Steer tickets](/docs/amaru-light/use/steer-tickets).
+
+## The result
+
+When the ticket reaches `AWAITING_REVIEW`, the issue has a linked pull request opened by the bot. Its
+description has a summary, the decisions the agent made where the issue was open, the commits and
+how the checks went. The next tutorial covers reviewing it.
+
+Based on [src/lifecycle/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/src/lifecycle),
+[src/ticket.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/ticket.rs),
+[src/bin/amaru.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/bin/amaru.rs) and
+[web/src/features/tickets/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/web/src/features/tickets).
+
+## Next steps
+
+- [Review and publish the work](/docs/amaru-light/get-started/review-and-publish): get the change
+  through review.
+- [Monitor tickets](/docs/amaru-light/use/monitor-tickets): the dashboard and timeline in detail.
+- [Troubleshooting](/docs/amaru-light/operate/troubleshooting): when a ticket blocks.

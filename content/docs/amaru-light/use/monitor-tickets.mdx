@@ -1,0 +1,96 @@
+---
+title: Monitor tickets
+description: Follow Amaru Light's work on the Tickets page, a ticket's timeline and the project pages, or from the command line with amaru status and the daemon log.
+---
+
+The web page shows what the daemon is doing as it happens: every ticket, its state, and each event
+of its timeline. This page explains where to look and what each part means.
+
+## Before you begin
+
+A running `amaru serve` with its [web interface](/docs/amaru-light/operate/web-interface) at
+`http://127.0.0.1:8765`, or a shell on the daemon's machine.
+
+## The Tickets page
+
+The Tickets page lists every ticket, newest first, and updates live; the **Live** dot in the header
+shows the page is connected.
+
+- **Counters.** **In progress**, **Awaiting review**, **Needs you** (blocked) and **Finished**.
+  Selecting a counter filters the list; selecting it again shows all.
+- **Filters and search.** Filter by state, project, agent, origin (manual, milestone or autonomous)
+  and goal (implement or analyze), or search by ID, issue, title or branch. Filters are kept in the
+  address, so a filtered view can be bookmarked.
+- **Notices.** A project whose agent is not installed or not signed in shows **Not taking work**,
+  with the reason, until the agent is ready.
+- **Search everywhere.** <kbd>Ctrl</kbd>+<kbd>K</kbd> opens a palette to jump to any ticket or page.
+
+<Figure caption="The Tickets page with its counters, filters and a notice for a project whose agent is not signed in.">
+
+![The Tickets page of Amaru Light with In progress, Awaiting review, Needs you and Finished counters, filters for state, project, agent, origin and goal, and two Not taking work notices.](/images/amaru-light/dashboard-agent-not-signed-in.webp)
+
+</Figure>
+
+`WAITING` tickets count as in progress: they wait for a dependency and continue by themselves.
+
+## A ticket's page
+
+Open a ticket to see:
+
+- **Actions** that fit its state: **Unblock**, **Publish**, **Skip checks**, **Cancel**, and the
+  **Agent** list to switch agents. See [Steer tickets](/docs/amaru-light/use/steer-tickets).
+- **Details**: the issue, branch, pull request, worktree, agent, and the fix and review rounds used
+  against the project's limits. A blocked ticket shows its reason and the state it stopped in.
+- **Guide**: a box to send the agent directions; <kbd>Ctrl</kbd>+<kbd>Enter</kbd> sends them.
+- **Waiting for the agent**: guidance and check skips the agent has not received yet.
+- **Review round in progress**: the review feedback the agent is addressing, and which items it has
+  replied to.
+- **Timeline**: every event of the ticket.
+
+## The timeline
+
+The timeline records state changes, comments, checks and their results, guard decisions, and the
+agent's turns. It follows new events as they arrive; scroll up to stop following, and use the button
+that appears to jump back to the newest. Long entries show **Show full text**.
+
+The agent's tool calls depend on the driver:
+
+- **Claude Code**: each tool call shows its input and output, folded under the tool's name.
+- **Codex, OpenCode and IBM Bob**: the tool or command name only.
+
+**Verbose** shows or hides tool and bookkeeping events, so you can read just the state changes and
+results.
+
+## Project pages
+
+**Projects** lists each project file with every setting. A project's own page has an **Overview**
+(counters, agents in use, recent activity, worktrees and the main settings), **Tasks** (its tickets)
+and **Settings** tabs.
+
+<Figure caption="A project's Overview: ticket counters, the agents in use, recent activity and the main settings.">
+
+![The Overview tab of the amaru-oss/amaru-light project page, with In progress, Awaiting review, Needs you and Finished counters, an Agents in use card, a Recent activity card and an At a glance card.](/images/amaru-light/project-overview.webp)
+
+</Figure>
+
+## From the command line
+
+```sh
+./amaru status              # the 30 most recent tickets: ID, state, issue, pull request, reason
+./amaru status --ticket 7   # every event of ticket 7, with its time and kind
+```
+
+The daemon logs to standard error of `amaru serve`: one timestamped line per state change, repository
+sync, agent turn, command and check result. In a container, read it with `podman logs -f <container>`.
+There are no log levels to set.
+
+Based on [web/src/features/tickets/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/web/src/features/tickets),
+[web/src/features/projects/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/web/src/features/projects),
+[src/agent/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/src/agent) and
+[src/bin/amaru.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/bin/amaru.rs).
+
+## Next steps
+
+- [Steer tickets](/docs/amaru-light/use/steer-tickets): act on what you see.
+- [Web interface](/docs/amaru-light/operate/web-interface): every page, and securing access.
+- [Troubleshooting](/docs/amaru-light/operate/troubleshooting): read a blocked ticket's reason.

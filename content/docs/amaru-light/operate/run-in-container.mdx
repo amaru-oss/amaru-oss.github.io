@@ -1,59 +1,182 @@
 ---
 title: Run in a container
-description: Run Amaru Light from its base container image with settings and state on volumes, and derive a per-project image with your agent CLI and toolchain.
+description: Run Amaru Light 0.1.0 from its official image with Podman, with settings, state and agent logins on volumes, then add your project's toolchain.
 ---
 
-A container is the recommended way to run the daemon: worktrees separate changes but are not a
-sandbox. This page covers the base image and a per-project image derived from it.
+A container is the recommended way to run the daemon on a server. The agent and the checks run with
+the daemon user's permissions; inside a container, that user can reach only what you mount and pass
+in. This tutorial runs the official image with Podman, then shows how to add your project's
+toolchain.
 
 ## Before you begin
 
-Podman or Docker, the base image (`make image`, or `ghcr.io/amaru-oss/amaru-light`), and a bot
-token; see [GitHub access](/docs/amaru-light/operate/github-access).
+- Podman, or Docker (see [Docker](#docker) for the differences).
+- The bot's GitHub token in `GH_TOKEN`; see
+  [Set up your first project](/docs/amaru-light/get-started/set-up-project#decide-how-the-bot-pushes).
+- An `amd64` or `arm64` host.
 
-## The base image
+## What the image contains
 
-The base image (Fedora Minimal) contains `amaru`, `amaru-guard`, Git, the GitHub CLI, common shell
-tools for the agents (`patch`, `rg`, `find`, `jq`, `which`, `ps`, `less`, `tar`, `gzip`,
-`unzip`) and [ripwire](https://github.com/redhat-et/ripwire), a code map tool. The entrypoint
-activates the ripwire skills for Claude Code and Codex at each start; `AMARU_RIPWIRE_SKILLS=0`
-skips it.
+`ghcr.io/amaru-oss/amaru-light:0.1.0` (also tagged `0.1` and `latest`) is based on Fedora Minimal and
+holds:
 
-By default the image runs `amaru --config /config/amaru.yaml serve`. Mount your settings at
-`/config` and a volume at `/data`, with `state_dir: /data`.
+- `amaru` at `/app/bin/amaru` and `amaru-guard` on `PATH`;
+- Git, the GitHub CLI, Node.js and npm, and shell tools the agents use (`patch`, `rg`, `find`, `jq`,
+  `less`, `tar`, `unzip` and others);
+- [ripwire](https://github.com/redhat-et/ripwire), a code map tool whose skills the entrypoint
+  activates for Claude Code and Codex at each start (`AMARU_RIPWIRE_SKILLS=0` skips that);
+- the example settings in `/app/examples`.
 
-## Reach the web interface
+It runs as user `amaru` (UID 1000) with home `/home/amaru`, exposes port `8765`, declares a volume at
+`/data`, and starts `amaru --config /config/amaru.yaml serve`. No agent CLI is included; you install
+one from the web page, into the home volume.
 
-Listen on all interfaces inside the container and publish the port on the host's loopback only:
+## Write the settings
 
-```yaml title="amaru.yaml"
+Copy the examples out of the image:
+
+```sh
+mkdir -p ~/amaru/config
+podman run --rm --entrypoint cat ghcr.io/amaru-oss/amaru-light:0.1.0 /app/examples/daemon.yaml > ~/amaru/config/amaru.yaml
+podman run --rm --entrypoint cat ghcr.io/amaru-oss/amaru-light:0.1.0 /app/examples/project.yaml > ~/amaru/config/project.yaml
+```
+
+Edit the project file as in [Set up your first project](/docs/amaru-light/get-started/set-up-project#write-the-project-file).
+In the daemon file, two keys must change for a container:
+
+```yaml title="~/amaru/config/amaru.yaml"
+state_dir: /data              # the image's state volume
 web:
-  listen: 0.0.0.0:8765
+  listen: 0.0.0.0:8765        # reachable through the published port
+```
+
+## Start the container
+
+```sh
+podman run -d --name amaru --init \
+  -e GH_TOKEN \
+  -v ~/amaru/config:/config:ro,Z \
+  -v amaru-home:/home/amaru \
+  -v amaru-data:/data \
+  -p 127.0.0.1:8765:8765 \
+  ghcr.io/amaru-oss/amaru-light:0.1.0
+```
+
+- `--init` reaps the processes the agents and checks leave behind. The daemon also does this when it
+  runs as process 1.
+- `-e GH_TOKEN` passes the token from your shell; it is not stored on a volume.
+- `amaru-home` keeps the agent CLIs, their sign-ins and the prompt guard's model (`~/.cache/amaru-guard`)
+  across new containers and new images.
+- `amaru-data` keeps the database, the repository clones and the worktrees.
+- `-p 127.0.0.1:8765:8765` publishes the web page on the host's loopback only.
+
+Follow the log:
+
+```sh
+podman logs -f amaru
+```
+
+The first start downloads the prompt guard model, about 300 MB. Then the daemon serves the web page
+at `http://127.0.0.1:8765` and warns that no agent is ready yet.
+
+## Connect Git and sign in the agent
+
+Let Git push with the bot's token, once; the setting is kept in the home volume:
+
+```sh
+podman exec amaru gh auth setup-git
+```
+
+On the web page, open **Agents**, choose **Install** for your agent, then **Sign in**. The CLI is
+installed into `/home/amaru/.local` on the home volume. See
+[Configure coding agents](/docs/amaru-light/get-started/configure-agents) for each agent.
+
+Check everything:
+
+```sh
+podman exec amaru /app/bin/amaru --config /config/amaru.yaml doctor
+```
+
+When every line says `ok`, the daemon starts taking work on its next poll.
+
+## Reach the web page from another machine
+
+The page has full control over tickets and agent sign-ins. Prefer an SSH tunnel to opening the port:
+
+```sh
+ssh -L 8765:127.0.0.1:8765 my-server
+```
+
+If you publish the port beyond loopback, also set `AMARU_WEB_TOKEN`
+(`-e AMARU_WEB_TOKEN`); see [Web interface](/docs/amaru-light/operate/web-interface#secure-access).
+
+## Add your project's toolchain
+
+The base image has no compiler or language runtime for your project, so checks such as `make check`
+fail until you add them. Derive an image per project. This one adds Go and a Git credential helper
+in the image itself, instead of `gh auth setup-git`:
+
+```dockerfile title="Containerfile"
+FROM ghcr.io/amaru-oss/amaru-light:0.1.0
+USER root
+RUN microdnf install -y --setopt=install_weak_deps=0 make gcc golang \
+    && microdnf clean all
+# Git over HTTPS gets its credentials from gh, which reads GH_TOKEN.
+RUN git config --system --add credential.https://github.com.helper '!/usr/bin/gh auth git-credential'
+USER amaru
 ```
 
 ```sh
-podman run ... -p 127.0.0.1:8765:8765 ...
+podman build -t my-amaru .
 ```
 
-## A per-project image
+Run it as above, with `my-amaru` instead of the base image. You can also install agent CLIs in the
+image with npm, but never publish an image that contains IBM Bob: its license does not allow it.
 
-The base image has no agent CLI or project toolchain. Derive one image per project:
+The product repository has a complete example, the image Amaru Light uses to work on itself, and a
+prompt that has a coding agent write such an image for your project:
+[coding-bot/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/coding-bot) and
+[docs/coding-bot-prompt.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/docs/coding-bot-prompt.md).
 
-<Steps>
-  <Step>Inspect the project: its agent instructions, build manifests and CI, and choose the agent CLI.</Step>
-  <Step>Extend the base image with the toolchain, the agent CLI and a `gh` credential helper.</Step>
-  <Step>Write `amaru.yaml` and the project file from `examples/`, with unattended agent `args`.</Step>
-  <Step>Build and run it with `--init`, `-e GH_TOKEN` and the port published on loopback, then sign the agent in inside the container.</Step>
-  <Step>Verify with `amaru doctor`, then claim a small issue with `claim --now`.</Step>
-</Steps>
+## Upgrade the image
 
-The full walkthrough, written so a coding agent can follow it, is
-[docs/building-project-containers.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/building-project-containers.md).
+Settings, state and sign-ins live on the mount and the volumes, so upgrading replaces only the
+container:
 
-Based on [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md#container-image) and
-[docs/building-project-containers.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/building-project-containers.md).
+```sh
+podman pull ghcr.io/amaru-oss/amaru-light:<version>
+podman rm -f amaru
+# run the same podman run command with the new tag
+```
+
+Read the [changelog](/docs/amaru-light/changelog) first for changes to the settings.
+
+## Docker
+
+The same commands work with Docker, with two differences: drop `:Z` from the `/config` mount unless
+your host uses SELinux, and make sure the volumes are writable by UID 1000. Podman's `:U` option
+(`-v amaru-home:/home/amaru:U`) changes a volume's owner to the container user; Docker has no
+equivalent.
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| The web page is not reachable | `web.listen` must be `0.0.0.0:8765` inside the container, and the port published. |
+| `unable to open database` or permission errors on `/data` | The volume is not writable by UID 1000. |
+| Pushes fail to authenticate | Run `podman exec amaru gh auth setup-git`, or add the credential helper to your image. |
+| Checks fail with `command not found` | The base image lacks your toolchain; derive an image. |
+| Zombie `gh` or `git` processes | Run with `--init`. |
+| The agent CLI disappears after a new container | Mount a volume at `/home/amaru`. |
+
+Based on [Containerfile](https://github.com/amaru-oss/amaru-light/blob/0.1.0/Containerfile),
+[packaging/container-entrypoint.sh](https://github.com/amaru-oss/amaru-light/blob/0.1.0/packaging/container-entrypoint.sh),
+[docs/coding-bot.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/docs/coding-bot.md) and
+[examples/daemon.yaml](https://github.com/amaru-oss/amaru-light/blob/0.1.0/examples/daemon.yaml).
 
 ## Next steps
 
 - [Web interface](/docs/amaru-light/operate/web-interface): secure the published port.
-- [Troubleshooting](/docs/amaru-light/operate/troubleshooting#containers): container-specific fixes.
+- [Configure coding agents](/docs/amaru-light/get-started/configure-agents): install and sign in an
+  agent in the container.
+- [Troubleshooting](/docs/amaru-light/operate/troubleshooting#containers): more container fixes.

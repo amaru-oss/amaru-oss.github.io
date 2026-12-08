@@ -1,1 +1,4 @@
-{ "title": "Reference", "pages": ["cli", "daemon-file", "project-file", "environment-variables", "result-file", "terminology"] }
+{
+  "title": "Reference",
+  "pages": ["cli", "daemon-file", "project-file", "agents", "environment-variables", "result-file", "terminology"]
+}

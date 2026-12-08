@@ -1,75 +1,99 @@
 ---
 title: Quickstart
-description: Configure an Amaru Light daemon and one project from the examples, check the setup with amaru doctor, and start serving GitHub issues in a few commands.
+description: The shortest path from the Amaru Light 0.1.0 release to a pull request, for readers who know GitHub and their agent CLI, with links to each full tutorial.
 ---
 
-This quickstart takes a built `amaru` binary to a running daemon that claims issues from one
-repository.
+This quickstart takes you from the 0.1.0 release to a pull request in six steps. Each step links to
+the tutorial that explains it; follow those instead if this is your first time.
 
 ## Before you begin
 
-- Everything in [Install](/docs/amaru-light/get-started/install#before-you-begin), including a
-  signed-in agent CLI and `amaru-guard` on `PATH`.
-- A repository where the bot can push, directly or through a fork, and an issue label for the daemon
-  to pick up (`amaru` in the example).
+- Linux or macOS on x86-64 or ARM64, with Git and the GitHub CLI (`gh`).
+- A GitHub bot account and its token, with write access to a test repository.
+- A coding agent CLI you can sign in: Claude Code, Codex, OpenCode or IBM Bob.
 
 <Steps>
   <Step>
-    ### Build the binary
+    ### Install the release
 
     ```sh
-    make install     # target/release/amaru
-    ```
-  </Step>
-  <Step>
-    ### Copy the example settings
-
-    ```sh
-    mkdir -p ~/amaru && cp examples/*.yaml ~/amaru/
-    mv ~/amaru/daemon.yaml ~/amaru/amaru.yaml
+    VERSION=0.1.0
+    TARGET=x86_64-unknown-linux-gnu   # see Install for the other targets
+    curl -fsSLO "https://github.com/amaru-oss/amaru-light/releases/download/$VERSION/amaru-$VERSION-$TARGET.tar.gz"
+    tar -xzf "amaru-$VERSION-$TARGET.tar.gz"
+    "./amaru-$VERSION-$TARGET/install.sh"
+    cd ~/.local/share/amaru
     ```
 
-    - In `~/amaru/amaru.yaml`, the [daemon file](/docs/amaru-light/reference/daemon-file), set the
-      agent: Claude Code, Codex or IBM Bob.
-    - In `~/amaru/project.yaml`, the [project file](/docs/amaru-light/reference/project-file), set
-      the repository, fork, intake, agent, checks and review.
+    Details and checksum verification: [Install](/docs/amaru-light/get-started/install).
   </Step>
   <Step>
-    ### Provide the bot's token
+    ### Point it at your repository
+
+    In `config/project.yaml`, set `repo`, the intake label and your login as a reviewer:
+
+    ```yaml title="config/project.yaml"
+    repo: my-user/my-project
+    intake:
+      labels: [amaru]
+    agent: claude
+    review:
+      reviewers: [my-user]
+    ```
+
+    `config/amaru.yaml` already defines a `claude` agent. See
+    [Set up your first project](/docs/amaru-light/get-started/set-up-project).
+  </Step>
+  <Step>
+    ### Give it the bot's token
 
     ```sh
     export GH_TOKEN=...   # the bot account's token
+    gh auth setup-git
     ```
   </Step>
   <Step>
-    ### Check the setup
+    ### Sign in the agent
 
-    ```sh
-    target/release/amaru -c ~/amaru/amaru.yaml doctor
-    ```
-
-    `doctor` loads both files and checks Git, `gh auth status` and each agent CLI, including
-    whether it is signed in. Run it after every change to the settings.
+    Install and sign in the agent CLI as the user that runs the daemon, for Claude Code with
+    `claude auth login`. If it is not installed yet, start the daemon first and use **Install** and
+    **Sign in** on the web page's Agents page. See
+    [Configure coding agents](/docs/amaru-light/get-started/configure-agents).
   </Step>
   <Step>
-    ### Serve
+    ### Check and start
 
     ```sh
-    target/release/amaru -c ~/amaru/amaru.yaml serve
+    ./amaru doctor
+    ./amaru serve
     ```
 
-    The daemon claims issues that match the project's intake, and serves its
-    [web interface](/docs/amaru-light/operate/web-interface) at `http://127.0.0.1:8765`.
+    `doctor` prints one `ok` line per check. `serve` downloads the prompt guard model on its first
+    start, then serves the web page at `http://127.0.0.1:8765`.
+  </Step>
+  <Step>
+    ### Give it an issue
+
+    Add the `amaru` label to a small issue, or claim it from another shell:
+
+    ```sh
+    ./amaru claim 'my-user/my-project#1'
+    ```
+
+    Follow the ticket on the web page. When it reaches `AWAITING_REVIEW`, the pull request is open.
+    See [Run your first ticket](/docs/amaru-light/get-started/run-first-ticket).
   </Step>
 </Steps>
 
-Label an issue `amaru` and watch it in the web interface, or with
-`amaru -c ~/amaru/amaru.yaml status`.
+Review the pull request and merge it yourself; Amaru Light never merges.
 
-Based on [README.md – Quick start](https://github.com/amaru-oss/amaru-light/blob/main/README.md#quick-start) and
-[examples/](https://github.com/amaru-oss/amaru-light/blob/main/examples).
+Based on [packaging/INSTALL.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/packaging/INSTALL.md),
+[README.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/README.md#quick-start) and
+[examples/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/examples).
 
 ## Next steps
 
-- [How it works](/docs/amaru-light/get-started/how-it-works): what happens to the issue you labelled.
-- [Claim issues](/docs/amaru-light/use/claim-issues): the other ways to give it work.
+- [Review and publish the work](/docs/amaru-light/get-started/review-and-publish): what to do with the
+  pull request.
+- [How it works](/docs/amaru-light/get-started/how-it-works): the lifecycle behind each state.
+- [Run in a container](/docs/amaru-light/operate/run-in-container): the setup to run it for real.

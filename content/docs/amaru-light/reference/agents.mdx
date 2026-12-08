@@ -1,0 +1,69 @@
+---
+title: Agents
+description: How Amaru Light 0.1.0 runs each supported agent CLI, Claude Code, Codex, OpenCode and IBM Bob, from arguments and sessions to sign-in.
+---
+
+Each agent in the [daemon file](/docs/amaru-light/reference/daemon-file#agents) has a `driver`.
+The driver decides how the daemon starts the CLI, resumes its session and reads its output. The
+drivers are not interchangeable: this page lists where they differ.
+
+## Drivers
+
+| | Claude Code | Codex | OpenCode | IBM Bob Shell |
+| --- | --- | --- | --- | --- |
+| `driver` | `claude` | `codex` | `opencode` | `bob` |
+| A turn runs | `claude -p --output-format stream-json --verbose` | `codex exec --json` | `opencode run --standalone --format json` | `bob run --format stream-json --trust` |
+| Resume a session | `--resume <id>` | `exec --json resume <id>` | `--session <id>` | `--resume <id>` |
+| `model` is passed as | `--model` | `--model` | `--model` | `BOB_SHELL_MODEL_TIER`: `fast`, `premium` or `ultra` |
+| Unattended `args` (example) | `[--permission-mode, bypassPermissions]` | `[--dangerously-bypass-approvals-and-sandbox]` | `[--auto]` | `[--accept-license]` |
+| npm package (**Install**) | `@anthropic-ai/claude-code` | `@openai/codex` | `@opencode/cli` | `@ibm/bob` |
+
+The daemon adds the arguments in the "A turn runs" and "Resume" rows itself; `args` come after them.
+
+## Sign-in
+
+| | Claude Code | Codex | OpenCode | IBM Bob Shell |
+| --- | --- | --- | --- | --- |
+| `login` (Sign in button) | `auth login` | `login --device-auth` | `auth login` | none |
+| `login_with_key` (Use an API key) | none | `login --with-api-key`, key on stdin | none | none |
+| `login_status` (readiness) | `auth status --text` | `login status` | none | none |
+| Unattended credentials | sign-in, or `ANTHROPIC_API_KEY` | sign-in or API key | sign-in | `BOB_API_KEY` |
+
+An agent with no status command counts as ready once installed; a sign-in problem then shows on the
+ticket's first turn. Each of `login`, `login_with_key` and `login_status` can be replaced in the
+daemon file, or turned off with `[]`.
+
+## Instructions file
+
+An agent's `instructions` file is copied at every start to the CLI's user-wide instructions:
+
+| Driver | Destination | Moved by |
+| --- | --- | --- |
+| `claude` | `~/.claude/CLAUDE.md` | `CLAUDE_CONFIG_DIR` |
+| `codex` | `~/.codex/AGENTS.md` | `CODEX_HOME` |
+| `opencode` | `~/.config/opencode/AGENTS.md` | `OPENCODE_CONFIG_DIR` |
+| `bob` | `~/.bob/rules/amaru.md` | |
+
+The variables are read from the agent's `env` first, then from the daemon's environment.
+
+## Behaviour shared by all drivers
+
+- **One session per ticket.** Implementation, check fixes, rebases and review rounds resume the same
+  session. When a ticket switches agents, the new agent starts a new session from the commits so far.
+- **A result file.** Every turn ends with the agent writing `.amaru/result.json`; see
+  [Result file](/docs/amaru-light/reference/result-file).
+- **Timeouts.** A turn may run for the project's `step_timeout`; one that reaches it is resumed up to
+  twice. A turn with no output for `idle_timeout` is stopped.
+- **A second opinion.** When a check still fails after `max_fix_rounds`, another signed-in agent (the
+  project's `review.reviewer_agent` when it is another one) gets one turn before the ticket blocks.
+
+Based on [src/agent/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/src/agent),
+[src/settings.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/settings.rs),
+[src/setup.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/setup.rs) and
+[src/lifecycle/opinion.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/lifecycle/opinion.rs).
+
+## Next steps
+
+- [Configure coding agents](/docs/amaru-light/get-started/configure-agents): install and sign in an
+  agent.
+- [Daemon file](/docs/amaru-light/reference/daemon-file#agents): every agent key.
