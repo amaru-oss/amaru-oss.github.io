@@ -54,7 +54,8 @@ structure and conventions, never product facts, so it has no conflict with eithe
 | Environment variables | `amaru-light/reference/environment-variables` | `docs/configuration.md`, `docs/prompt-guard.md`, `docs/web-ui.md` |
 | CLI | `amaru-light/reference/cli` | `src/bin/amaru.rs` |
 | GitHub token and commit author | `amaru-light/operate/github-access` | `docs/github-access.md` |
-| Containers | `amaru-light/operate/run-in-container` | `README.md`, `docs/building-project-containers.md` |
+| Containers: base image, volumes, tags | `amaru-light/operate/run-in-container` | `Containerfile`, `README.md`, `examples/daemon.yaml` |
+| Container model: base and project images, walkthrough | `amaru-light/get-started/containers` | `Containerfile`, `examples/daemon.yaml`, `src/install.rs`, orpiske/amaru-coding-bots `bots/*/` |
 | Web interface | `amaru-light/operate/web-interface` | `docs/web-ui.md`, `web/src/` |
 | Prompt guard | `amaru-light/operate/prompt-guard` | `docs/prompt-guard.md` |
 | Troubleshooting | `amaru-light/operate/troubleshooting` | `docs/troubleshooting.md` |
