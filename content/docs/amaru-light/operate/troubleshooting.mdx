@@ -8,12 +8,19 @@ Start by finding out what the daemon did, then look up the message you see. In t
 
 ## See what the daemon does
 
-- **The log.** One line per state change, repository sync, agent turn, agent command and check
-  result, on stderr (`podman logs -f <container>` in a container).
+- **The log.** One timestamped line per state change, repository sync, agent turn, agent command
+  and check result, on standard error (`podman logs -f <container>` in a container). There are no
+  log levels to set.
+- **The web page.** The Tickets page shows each ticket's state and why a project is not taking work;
+  a ticket's timeline shows every event. See [Monitor tickets](/docs/amaru-light/use/monitor-tickets).
 - **The tickets.** `amaru status` lists recent tickets with their state and the reason a ticket is
   blocked; `amaru status --ticket <id>` shows every event of one ticket.
 - **The issue.** The bot comments when it starts an issue and when it needs you.
-- **The setup.** `amaru doctor` checks the settings, Git, `gh auth status` and each agent CLI.
+- **The setup.** `amaru doctor` checks the settings, Git, `gh auth status`, each agent CLI and its
+  sign-in, Jira when a project uses it, and `amaru-guard`.
+
+At startup the daemon warns when the prompt guard is off, and when the web page listens beyond
+loopback without `AMARU_WEB_TOKEN`.
 
 ## Startup and settings
 
@@ -35,6 +42,7 @@ Start by finding out what the daemon did, then look up the message you see. In t
 | Symptom | Fix |
 | --- | --- |
 | `Must have admin rights` (HTTP 403) when labelling | The bot cannot label. It works without labels; unblock with `amaru unblock`. |
+| `Resource not accessible by personal access token` (HTTP 403) on an issue comment, and the ticket errors in a row | The token cannot write issues on that repository. Give it Issues read and write there (fine-grained), or `public_repo` (classic). |
 | Pushes fail to authenticate | Run `gh auth setup-git` as the daemon user. |
 | The pull request cannot be created from a fork | The fork must belong to the bot; use a classic token with `public_repo`. |
 | Assigning the bot does nothing | Assignment needs repository access; use `intake.labels` instead. |
@@ -45,16 +53,18 @@ Start by finding out what the daemon did, then look up the message you see. In t
 | Symptom | Fix |
 | --- | --- |
 | The agent asks for permission | Set unattended `args`, for example `--permission-mode bypassPermissions` for Claude Code or `--dangerously-bypass-approvals-and-sandbox` for Codex. |
-| `agent X is not signed in` | Sign the CLI in as the daemon user, on the web interface's Agents page or in a shell. |
-| The agent did not report its result, even after two reminders | Read `amaru status --ticket <id>`, then unblock. |
-| A turn did not finish within the step timeout, even after being resumed twice | Raise `step_timeout`, then unblock: the next turn resumes the same session. |
-| No progress for the idle timeout | Check the network, or raise `idle_timeout` for long silent builds. The daemon retries after 1, 5, 15 and 60 minutes and blocks on the fifth error in a row. |
+| `agent X is not signed in`, or **Not taking work** on the Tickets page | Sign the CLI in as the daemon user, on the web interface's Agents page or in a shell. The daemon picks work up again on its next poll. |
+| The agent did not report its result | The daemon asked twice and gave up. Read `amaru status --ticket <id>`, then unblock. |
+| A turn did not finish within the step timeout | The turn was resumed twice first. Raise `step_timeout`, or split the issue. |
+| A ticket blocks after five errors in a row | The daemon retried after 1, 5, 15 and 60 minutes. Read the reason, fix the cause, then unblock. |
+| No progress for the idle timeout | Check the network, or raise `idle_timeout` for long silent builds. |
 | `the agent failed: ...` | The CLI exited with an error five times in a row, about an hour and a half, for example on a usage limit. The reason holds the end of its output. |
 | "Amaru sent this back to the agent 2 time(s)" | The agent reported `blocked` for a reason the daemon did not accept and insisted twice. If it is right, act on it and unblock; otherwise `amaru guide` it. |
 | The ticket is `WAITING` | Its issue depends on one without a pull request yet. It starts by itself once there is one. |
 | The agent is stuck or looping | `amaru guide` it, or `amaru skip-checks` a check you trust. |
 | Work is committed but there is no pull request | `amaru publish <ticket>`. |
-| In progress but no agent runs | It waits for a worker slot. Mark CI-watching checks `remote: true`, or cancel the ticket holding the slot. |
+| In progress but no agent runs | It waits for a worker slot: `max_parallel` agent turns already run. A `WAITING` ticket waits for a dependency's pull request. |
+| The agent stopped with a question | The ticket is blocked with the question on the issue. Answer there as one of `review.reviewers`, or `amaru guide` it. |
 
 ## Containers
 
@@ -65,7 +75,8 @@ Start by finding out what the daemon did, then look up the message you see. In t
 | Settings in the image are stale | Rebuild the image, or mount `/config`. |
 | The disk fills up | `amaru clean [--dry-run] [--blocked]`, or the web interface's Disk page. |
 
-Based on [src/bin/amaru.rs](https://github.com/amaru-oss/amaru-light/blob/main/src/bin/amaru.rs).
+Based on [src/settings.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/settings.rs), [src/bin/amaru.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/bin/amaru.rs),
+[src/scheduler.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/scheduler.rs) and [src/lifecycle/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/src/lifecycle/).
 
 ## Next steps
 

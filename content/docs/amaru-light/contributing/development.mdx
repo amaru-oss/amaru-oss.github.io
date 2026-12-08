@@ -3,23 +3,46 @@ title: Development
 description: Build, test and lint Amaru Light from source, run its credential-free test suites, and follow how CI publishes images and how releases are tagged.
 ---
 
-These are the commands and rules for changing Amaru Light's code.
+These are the commands and rules for changing Amaru Light's code. They apply to the `0.1.0` tag;
+the repository's own [docs/development.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/docs/development.md) follows `main`.
 
 ## Before you begin
 
-Rust at the release pinned in `rust-toolchain.toml`, Node.js 22 or later for the web interface, and
-Podman or Docker for the image checks.
-Keep the toolchain on the same release as the Rust stage of the `Containerfile`.
+- Rust at the release pinned in `rust-toolchain.toml`. Keep it on the same release as the Rust stage
+  of the `Containerfile`.
+- A C compiler, for the bundled SQLite.
+- Node.js 22 or later, for the web page.
+- Podman or Docker, for the image checks.
+
+## Build
+
+```sh
+make web            # the web page, built into web/dist
+make install        # target/release/amaru and target/release/amaru-guard
+make package        # dist/amaru-<version>-<target>.tar.gz for the host
+make image          # localhost/amaru-light:latest
+```
+
+`cargo build` embeds `web/dist` into `amaru`; a binary built before `make web` serves a short note
+instead of the page. `make package TARGET=<triple>` builds another Linux or macOS target with its
+toolchain and linker installed, and `scripts/test-package.sh <archive>` checks an archive.
+
+`cargo build -p amaru-guard` downloads a prebuilt ONNX Runtime. Where it cannot, build with
+`--no-default-features --features load-dynamic` and point `ORT_DYLIB_PATH` at a
+`libonnxruntime.so` 1.20 at run time.
 
 ## Check your change
 
 ```sh
 make check          # cargo fmt --check, clippy -D warnings, cargo test
-make image-check    # build the base image and smoke-test it (podman or docker)
+make web-check      # the web page: type check, lint, format check, tests, build
+make image-check    # build the base image and smoke-test it
 ```
 
-The crate follows the lint configuration of [Wanaku](https://github.com/wanaku-ai/wanaku): no
-`unwrap`, `expect`, `panic` or `unsafe` outside tests, and short functions.
+`make check` and `make web-check` are what CI runs. Run `make image-check` when you change the
+`Containerfile`, the entrypoint or anything the image copies. The crates follow the lint
+configuration of [Wanaku](https://github.com/wanaku-ai/wanaku): no `unwrap`, `expect`, `panic` or
+`unsafe` outside tests, short functions, and no blocking thread calls.
 
 ## Work on the web interface
 
@@ -39,37 +62,36 @@ without `web/dist` serves a short note in its place; the API works either way. A
 
 ## Tests
 
-- Unit tests live next to the code, for example `src/lifecycle/tests.rs` and
-  `src/scheduler/tests.rs`.
-- `tests/amaru_cli.rs` runs the command line end to end.
-- The tests use fake agent and `gh` scripts and temporary Git repositories; they need no
-  credentials.
-- `cargo test -p amaru-guard` runs a stand-in model through ONNX Runtime;
-  `cargo test -p amaru-guard -- --ignored` downloads the real model.
+- Unit tests live next to the code, for example `src/lifecycle/tests.rs`, `src/scheduler/tests.rs`
+  and `src/web/tests.rs`; `tests/amaru_cli.rs` runs the command line end to end.
+- `src/testing.rs` holds the test doubles: an in-memory forge, a scripted agent CLI and local Git
+  remotes. The tests need no credentials and no network.
+- `examples/daemon.yaml` and `examples/project.yaml` are loaded by the tests, so a new setting needs
+  an entry there.
+- `cargo test -p amaru-guard` runs a stand-in model; `-- --ignored` downloads the real one.
 
-## Continuous integration
+## Run it locally
 
-`.github/workflows/ci.yml` runs on each pull request and each push to `main` or to a release
-branch (`X.Y.x`): format, clippy and test jobs, and an image build smoke-tested on `amd64` and
-`arm64`. After all jobs pass, pushes to `main` publish the image as `latest` and the commit SHA. The optional repository variables
-`CONTAINER_REGISTRY` (default `ghcr.io`) and `CONTAINER_GROUP` change where it goes.
+`make web-dev` serves the web page with live reload and sends `/api` to a running daemon
+(`AMARU_URL`, default `http://127.0.0.1:8765`). The prompts in `prompts/` are compiled into the
+binary; change a file and rebuild.
 
-## Releases
+## Continuous integration and releases
 
-`main` carries the next version with a `-dev` suffix. Two workflows publish builds, both through
-`.github/workflows/publish.yml`, which checks that the version equals the one in `Cargo.toml`:
-
-| | Early access | Release |
+| Workflow | Runs on | Publishes |
 | --- | --- | --- |
-| Started by | running the `early-access` workflow by hand | pushing a bare `X.Y.Z` tag (`release` workflow) |
-| GitHub release | the rolling prerelease `early-access` | `X.Y.Z`, with packages for Linux and macOS |
-| Image tags | `<version>-early-access`, `early-access` | `X.Y.Z` |
+| `ci.yml` | pull requests and release branches | nothing: format, clippy, tests and an image smoke test |
+| `nightly.yml` | pushes to `main`, daily, by hand | images `nightly`, `nightly-YYYYMMDD` and the commit SHA |
+| `early-access.yml` | by hand | the `early-access` prerelease and image |
+| `release.yml` | `X.Y.Z` tags, by hand | the image `X.Y.Z`, `X.Y` and `latest`, the archives and the GitHub release |
 
-The full procedure is in
-[docs/releasing.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/releasing.md).
+Releases are cut from an `X.Y.x` branch and tagged with the bare version (`0.1.0`, no `v`). The
+workflow checks that the tag equals the version in `Cargo.toml`. [JReleaser](https://jreleaser.org)
+writes the release notes from Conventional Commits; the assets are not signed. The full procedure is
+[docs/releasing.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/docs/releasing.md).
 
-Based on [README.md – Development](https://github.com/amaru-oss/amaru-light/blob/main/README.md#development),
-[Makefile](https://github.com/amaru-oss/amaru-light/blob/main/Makefile), [docs/releasing.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/releasing.md), `.github/workflows/` and [web/package.json](https://github.com/amaru-oss/amaru-light/blob/main/web/package.json).
+Based on [docs/development.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/docs/development.md),
+[docs/releasing.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/docs/releasing.md) and [Makefile](https://github.com/amaru-oss/amaru-light/blob/0.1.0/Makefile).
 
 ## Next steps
 

@@ -7,11 +7,14 @@ where the published facts come from and what the product repositories' own docs 
 
 | Product | Branch | Commit | Date |
 | --- | --- | --- | --- |
-| amaru-light | `main` | `a581702` | 2026-12-04 |
+| amaru-light | tag `0.1.0` (release) | `4478972` | 2026-12-08 |
 | amaru | `origin/main` | `116da53` | 2026-12-01 |
 
-Work on feature branches (for example amaru's Providers and ADR-0077 onwards) is **not**
-documented. When updating, diff the product repository from these commits, update the affected
+Amaru Light is documented at its latest release tag, not `main`; work merged after the tag waits for
+the next release. Read a tag with `git -C ../amaru-light show <tag>:<path>`, and check that the
+local tag points at the same commit as `git ls-remote origin refs/tags/<tag>`: a local tag left from a
+dry run can differ. Work on feature branches (for example amaru's Providers and ADR-0077 onwards) is
+**not** documented. When updating, diff the product repository from these commits, update the affected
 pages and the "Which version am I reading?" table on each product's index page.
 
 The website build does not read either repository. Every fact is copied into MDX.
@@ -46,20 +49,26 @@ structure and conventions, never product facts, so it has no conflict with eithe
 
 | Fact | Website page | Source |
 | --- | --- | --- |
-| Amaru Light requirements and install | `amaru-light/get-started/install` | `README.md`, `packaging/INSTALL.md`, `docs/prompt-guard.md`, `Makefile` |
-| Ticket lifecycle, states and recovery | `amaru-light/get-started/how-it-works`, `reference/terminology` | `README.md`, `docs/design.md`, `src/ticket.rs`, `src/scheduler.rs`, `src/lifecycle/` |
-| Result file | `amaru-light/reference/result-file` | `src/contract.rs`, `src/lifecycle/settle.rs`, `src/lifecycle/scope.rs` |
-| Daemon settings | `amaru-light/reference/daemon-file` | `docs/configuration.md`, `examples/daemon.yaml` |
-| Project settings, intake, Jira keys | `amaru-light/reference/project-file` | `docs/configuration.md`, `docs/jira.md`, `src/settings.rs` |
-| Environment variables | `amaru-light/reference/environment-variables` | `docs/configuration.md`, `docs/prompt-guard.md`, `docs/web-ui.md` |
+| Amaru Light requirements and install | `amaru-light/get-started/install` | `packaging/install.sh`, `packaging/launch.sh`, `packaging/INSTALL.md`, release assets (install verified from the archive) |
+| Project setup tutorial | `amaru-light/get-started/set-up-project` | `examples/*.yaml`, `src/settings.rs`, `docs/coding-bot.md` |
+| Agent setup and drivers | `amaru-light/get-started/configure-agents`, `reference/agents` | `src/agent/`, `src/settings.rs`, `src/install.rs`, `src/login.rs`, `src/setup.rs` |
+| First ticket, review and publish | `amaru-light/get-started/run-first-ticket`, `review-and-publish` | `src/lifecycle/`, `src/forge/github.rs`, `prompts/` |
+| Web interface screens | `amaru-light/use/monitor-tickets`, `operate/web-interface` | `web/src/`, `src/web/`; screenshots in `public/images/amaru-light/` from a live 0.1.0 daemon |
+| Worktrees and disk | `amaru-light/use/manage-worktrees` | `src/worktree.rs`, `src/cleanup.rs`, `web/src/features/disk/` |
+| Releases and what changed | `amaru-light/changelog` | GitHub release notes, tag diff |
+| Ticket lifecycle and states | `amaru-light/get-started/how-it-works`, `reference/terminology` | `docs/architecture.md`, `src/ticket.rs` |
+| Result file | `amaru-light/reference/result-file` | `src/contract.rs` |
+| Daemon settings | `amaru-light/reference/daemon-file` | `src/settings.rs`, `examples/daemon.yaml` |
+| Project settings, intake, Jira keys | `amaru-light/reference/project-file` | `src/settings.rs`, `src/forge/jira.rs`, `examples/project.yaml` |
+| Environment variables | `amaru-light/reference/environment-variables` | `src/settings.rs`, `src/web/mod.rs`, `src/setup.rs`, `guard/src/config.rs` |
 | CLI | `amaru-light/reference/cli` | `src/bin/amaru.rs` |
-| GitHub token and commit author | `amaru-light/operate/github-access` | `docs/github-access.md` |
-| Containers: base image, image tags, volumes | `amaru-light/operate/run-in-container` | `Containerfile`, `README.md`, `examples/daemon.yaml`, `scripts/image-tags.sh`, `.github/workflows/nightly.yml` |
+| GitHub token and commit author | `amaru-light/operate/github-access` | `src/forge/github.rs`, `docs/coding-bot.md` |
+| Containers: base image, image tags, volumes | `amaru-light/operate/run-in-container` | `Containerfile`, `packaging/container-entrypoint.sh`, `docs/coding-bot.md`, `scripts/image-tags.sh` (commands verified against the 0.1.0 image) |
 | Container model: base and project images, walkthrough | `amaru-light/get-started/containers` | `Containerfile`, `examples/daemon.yaml`, `src/install.rs`, orpiske/amaru-coding-bots `bots/*/` |
-| Web interface | `amaru-light/operate/web-interface` | `docs/web-ui.md`, `web/src/` |
-| Prompt guard | `amaru-light/operate/prompt-guard` | `docs/prompt-guard.md` |
-| Troubleshooting | `amaru-light/operate/troubleshooting` | `docs/troubleshooting.md` |
-| Components and modules | `amaru-light/contributing/architecture` | `docs/design.md`, `src/` tree |
+| Web interface | `amaru-light/operate/web-interface` | `src/web/`, `web/src/` |
+| Prompt guard | `amaru-light/operate/prompt-guard` | `src/lifecycle/screen.rs`, `guard/src/config.rs` |
+| Troubleshooting | `amaru-light/operate/troubleshooting` | `src/settings.rs`, `src/bin/amaru.rs`, `src/scheduler.rs`, `src/lifecycle/` |
+| Components and modules | `amaru-light/contributing/architecture` | `docs/architecture.md`, `src/` tree |
 | Amaru status and milestones, target architecture diagram | `amaru/get-started/status-and-roadmap` | `README.md`, `docs/architecture/ROADMAP.md`, `docs/architecture/architecture.png` (copied as `public/images/amaru/architecture.webp`, 3000px) |
 | Amaru at a glance (counts) | `amaru/index` | Counted at `116da53` from the Git tree: `docs/architecture/adr/` (status lines), `docs/product/FEATURE_CATALOG.md` (`AAA-000` IDs), `packages/contracts/` (OpenAPI `operationId`s and paths, `schemas/`, `fixtures/`, `proto/`), `*.go` and `*_test.go` line counts, `services/platform/internal/store/migrations/`, `docs/**/*.md`, `docs/validation/`, `.github/workflows/spike-m1-02.yml`. Recount on every snapshot update. |
 | Amaru terms | `amaru/get-started/terminology` | `docs/product/GLOSSARY.md` |
@@ -75,23 +84,17 @@ Problems in the product repositories' own documentation, found while writing the
 reported here only; nothing was filed or changed in the product repositories. The website follows
 the code in each case.
 
-### amaru-light (`b385122`)
+### amaru-light (`0.1.0`, `4478972`)
+
+The user documentation moved from the product repository to this site in 0.1.0 (`c4107db`); the
+hand-offs about the removed `docs/*.md` files are closed.
 
 | Where | Problem | What the code does |
 | --- | --- | --- |
-| `docs/design.md:95` | Lists Codex as "next". | Three drivers exist: Claude Code, Codex, IBM Bob (`src/agent/`). |
-| `docs/design.md:3`, `:12` | Omit Jira and Bob. | Both are implemented. |
-| `docs/design.md:65` | Says removing the label cancels the ticket. | Only closing the issue cancels it. |
-| `docs/design.md:133` | Says `review.reviewers` defaults to "the operator". | Default is an empty list (`docs/configuration.md`; `src/settings.rs` `Vec<String>` default). |
-| `docs/design.md` component table | Missing the web UI/API and the prompt guard. | Both exist. |
-| `docs/migrating-from-v1.md:30`, `:142`, `:145` | Stale rows. | — |
-| `docs/web-ui.md:1` | Stray "publish" table row before the title. | — |
-| `docs/web-ui.md` API table | Missing the publish route and the three agent install routes. | `src/web/agents.rs:29-33`. |
-| `packaging/INSTALL.md:9`, `:3` | No IBM Bob in requirements; no mention of `amaru-guard`. | Both are needed or supported. |
-| `docs/troubleshooting.md:43-45` | Says every project needs intake labels or assignee. | A project with `jira` may omit `intake` (`src/settings.rs:809-813`). |
-| `README.md` module table | Omits `web/`, `login/`, `setup/`, `install.rs`, `cleanup.rs`, `actions.rs`, `init.rs`, `testing.rs`. | — |
-| `README.md` guide table | Incomplete. | — |
-| `Makefile` `install` | `make install` builds only the root crate, not `amaru-guard`, though the guard is on by default. | Docs should say `cargo build -p amaru-guard`. Not verified by a build. |
+| GitHub release notes for 0.1.0 | Do not mention OpenCode, which landed inside the squashed `c4107db`. | `src/agent/opencode.rs`, `DriverKind::OpenCode`. |
+| `docs/architecture.md` "Agent drivers" | Lists `claude`, `codex` and `bob` only. | Four drivers, with `opencode` (`src/agent/`). |
+| `packaging/INSTALL.md` | No upgrade or uninstall procedure; `install.sh` refuses a non-empty directory. | Nothing to document beyond that. |
+| `Containerfile` | The base image has no Git credential helper; pushes need `gh auth setup-git` or a derived image (`coding-bot/Containerfile` adds one). | Documented on `operate/run-in-container`. |
 
 ### amaru (`116da53`)
 

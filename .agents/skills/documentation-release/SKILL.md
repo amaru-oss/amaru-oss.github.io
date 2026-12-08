@@ -54,9 +54,17 @@ the version information updated.
    - the Snapshots table in `docs/sources-and-handoffs.md`;
    - status pages (`/docs/amaru/get-started/status-and-roadmap`, `/docs/overview` status column)
      only if the product's own status sources changed.
-10. **Re-check hand-offs.** Remove rows in `docs/sources-and-handoffs.md` that the release fixed;
+10. **Add the release to the changelog** (Amaru Light: `content/docs/amaru-light/changelog.mdx`).
+    Add an H2 `## <version> (<YYYY-MM-DD>)` above the previous release, with a line linking the
+    GitHub release, the archives, the image tag and the install page. Under it, use the H3 groups the
+    previous release uses (Highlights, Features, Improvements, Bug fixes, Security, Documentation,
+    Operations, Upgrade notes), leaving out empty ones. Write each entry for the person who runs the
+    product, from the release notes checked against the code; do not paste the commit list. Breaking
+    changes go first under Upgrade notes, with a link to the page that explains the migration. Keep
+    `## Next steps` last. Retake the screenshots of any screen the release changed.
+11. **Re-check hand-offs.** Remove rows in `docs/sources-and-handoffs.md` that the release fixed;
     add new ones.
-11. **Validate** with **validate-documentation**; optionally run **review-documentation** on the
+12. **Validate** with **validate-documentation**; optionally run **review-documentation** on the
     changed pages.
 
 ## Repository inspection

@@ -1,0 +1,78 @@
+---
+title: Manage worktrees and disk
+description: Where Amaru Light keeps each ticket's worktree, when the daemon deletes it, and how to free disk space from the Disk page or with amaru clean.
+---
+
+Every ticket works in a Git worktree of its own, with its build output. Worktrees can grow large, so
+the daemon deletes each one once nothing will run in it again. This page explains when that happens
+and how to free space at once.
+
+## Before you begin
+
+A configured daemon; see [Set up your first project](/docs/amaru-light/get-started/set-up-project).
+
+## Where worktrees live
+
+Everything is under the daemon's state directory (`state_dir`):
+
+<Files>
+  <Folder name="<state_dir>" defaultOpen>
+    <File name="amaru.db (tickets and their events)" />
+    <Folder name="repos" defaultOpen>
+      <Folder name="<owner>" defaultOpen>
+        <Folder name="<name>" defaultOpen>
+          <Folder name="mirror (one clone of the repository)" />
+          <Folder name="worktrees (one per ticket)" />
+        </Folder>
+      </Folder>
+    </Folder>
+  </Folder>
+</Files>
+
+Each worktree has two remotes: `origin`, where the bot pushes (the fork, or the repository itself),
+and `upstream`, the repository. The daemon sets them before every agent turn and push.
+
+## When the daemon deletes a worktree
+
+On every poll, the daemon deletes the worktrees that no unfinished ticket uses: those of tickets that
+are `DONE` or `CANCELLED`, and left-overs with no ticket. A **blocked** ticket keeps its worktree for
+`workspace.keep_blocked` in the project file:
+
+| `keep_blocked` | Blocked ticket's worktree |
+| --- | --- |
+| `7d` (default), or another duration | kept for that long after it blocked |
+| `0` | deleted at the next poll |
+| `forever` | kept until the ticket ends |
+
+The branch always stays. Unblocking a ticket whose worktree was deleted recreates it from the branch.
+
+## Free space now
+
+The **Disk** page shows the free space, the size of all worktrees, the left-over ones and those of
+blocked tickets. **Delete** removes the left-over worktrees at once; check **Also delete the
+worktrees of blocked tickets** to remove those too.
+
+<Figure caption="The Disk page: free space, worktree sizes and each project's retention for blocked tickets.">
+
+![The Disk page of Amaru Light showing 200.5 GB free of 219.9 GB, zero worktrees, a checkbox to also delete the worktrees of blocked tickets, a disabled Delete button, and a note that each project keeps blocked worktrees for 7 days.](/images/amaru-light/disk.webp)
+
+</Figure>
+
+Each project's **Overview** tab also lists its own worktrees, largest first.
+
+From the command line, `clean` does the same, also while the daemon runs:
+
+```sh
+./amaru clean --dry-run    # list what would be deleted
+./amaru clean              # delete left-over worktrees
+./amaru clean --blocked    # also those of blocked tickets
+```
+
+Based on [src/worktree.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/worktree.rs),
+[src/bin/amaru.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/bin/amaru.rs) and
+[web/src/features/disk/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/web/src/features/disk).
+
+## Next steps
+
+- [Project file](/docs/amaru-light/reference/project-file#workspace): the `workspace` keys.
+- [Troubleshooting](/docs/amaru-light/operate/troubleshooting#containers): when the disk fills up.

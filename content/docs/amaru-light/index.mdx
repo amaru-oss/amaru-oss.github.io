@@ -1,13 +1,36 @@
 ---
 title: Amaru Light
-description: Amaru Light is a personal daemon that turns GitHub or Jira issues into pull requests with Claude Code, Codex or IBM Bob, and never merges them.
+description: Amaru Light is a personal daemon that turns GitHub or Jira issues into pull requests with Claude Code, Codex, OpenCode or IBM Bob, and never merges them.
 ---
 
-Amaru Light is a personal daemon that turns GitHub issues, or Jira issues, into pull requests.
-It claims issues and works each one in a single agent CLI session (Claude Code, Codex or IBM Bob).
-It runs the project's checks, opens a pull request, then keeps fixing it from review feedback and
-CI until you merge it. **It never merges.** It is built for one person on a laptop, a home server
-or a cloud VM, not for a team.
+Amaru Light is a personal daemon that turns GitHub issues, or Jira issues, into pull requests. It
+claims an issue, works on it in one coding agent session (Claude Code, Codex, OpenCode or IBM Bob),
+runs your project's checks, opens a pull request, and keeps fixing it from review feedback and CI
+until you merge it. **It never merges.** It is built for one person, on a laptop, a home server or a
+cloud VM, not for a team.
+
+<Figure caption="The web interface built into amaru serve: tickets, projects, agents, disk and settings.">
+
+![The Projects page of the Amaru Light web interface, with a sidebar for Tickets, Projects, Agents, Disk and Settings, and a card per repository listing its agent, timeouts, branches and intake label.](/images/amaru-light/projects.webp)
+
+</Figure>
+
+## Start here
+
+<Cards>
+  <Card title="Install" href="/docs/amaru-light/get-started/install">
+    Download the 0.1.0 release for Linux or macOS and check that it runs.
+  </Card>
+  <Card title="Run your first ticket" href="/docs/amaru-light/get-started/run-first-ticket">
+    Claim an issue and follow it to a pull request.
+  </Card>
+  <Card title="Run in a container" href="/docs/amaru-light/operate/run-in-container">
+    Run the official image with Podman, the recommended setup for a server.
+  </Card>
+  <Card title="Changelog" href="/docs/amaru-light/changelog">
+    What is in 0.1.0, the first public release.
+  </Card>
+</Cards>
 
 <Callout type="warn" title="Safety">
   Worktrees separate changes, but they are not a sandbox. The agent and the checks run with the
@@ -19,21 +42,24 @@ or a cloud VM, not for a team.
 
 | You want to… | Go to |
 | --- | --- |
-| Try it on your own repository | [Get started](/docs/amaru-light/get-started) |
-| Decide which issues it works on, guide it, handle reviews | [Use](/docs/amaru-light/use) |
+| Install it and get a first pull request, step by step | [Get started](/docs/amaru-light/get-started) |
+| Decide which issues it works on, follow and steer tickets, handle reviews | [Use](/docs/amaru-light/use) |
 | Run it for real: GitHub access, containers, the web interface, safety | [Operate](/docs/amaru-light/operate) |
-| Look up a command, a setting or a term | [Reference](/docs/amaru-light/reference) |
+| Look up a command, a setting, an agent or a term | [Reference](/docs/amaru-light/reference) |
+| See what changed in each release | [Changelog](/docs/amaru-light/changelog) |
 | Change Amaru Light itself | [Contributing](/docs/amaru-light/contributing) |
 
 ## Which version am I reading?
 
-These pages describe the `main` branch of
-[amaru-oss/amaru-light](https://github.com/amaru-oss/amaru-light) at commit `b385122`
-(2026-12-03). The crate version is `0.1.0` and no release has been tagged yet.
+These pages describe the [0.1.0 release](https://github.com/amaru-oss/amaru-light/releases/tag/0.1.0)
+of [amaru-oss/amaru-light](https://github.com/amaru-oss/amaru-light), tag `0.1.0` (commit `4478972`,
+2026-12-08). Features added to `main` after that release are not documented yet.
 
 | | |
 | --- | --- |
-| Language | Rust (toolchain pinned in `rust-toolchain.toml`) |
+| Release | `0.1.0`, 2026-12-08 |
+| Platforms | Linux (glibc) and macOS, on x86-64 and ARM64 |
 | Binaries | `amaru` (the daemon and CLI) and `amaru-guard` (the prompt guard) |
-| Container image | `ghcr.io/amaru-oss/amaru-light` (`amd64`, `arm64`) |
+| Container image | `ghcr.io/amaru-oss/amaru-light:0.1.0` (`amd64`, `arm64`) |
+| Language | Rust (toolchain pinned in `rust-toolchain.toml`) |
 | License | Apache-2.0 |

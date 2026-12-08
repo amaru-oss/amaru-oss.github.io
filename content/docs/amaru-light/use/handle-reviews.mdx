@@ -28,10 +28,11 @@ A pull request that conflicts with its base branch starts a round, as does a rev
 rebase. The agent rebases the branch onto the freshly fetched base and solves the conflicts; it
 never merges the base into the branch. The daemon pushes with `--force-with-lease`.
 
-Before every push, the first one too, the daemon also rebases the branch onto its base when the
-base moved: by itself when that applies cleanly, through a rebase turn of the agent when it
-conflicts. A rebase or merge the agent left unfinished goes back to the agent and is aborted if it
-stays unfinished; merge commits are rebased away.
+Before every push, including the first, the daemon also fetches the base and rebases the branch onto
+it when it moved. A clean rebase is pushed at once; conflicts give the agent a rebase turn, then the
+checks run again. After two such turns the branch is pushed as it is and the conflict is left to the
+pull request. A rebase or merge the agent left unfinished goes back to the agent, and merge commits
+are rebased away; only merge commits still on the branch after that block the ticket.
 
 ## Self-review
 
@@ -43,8 +44,8 @@ Optional per project, before the pull request opens:
 | `same_agent` | The working session reviews its own diff. |
 | `other_agent` | A fresh session of `review.reviewer_agent` reviews it. |
 
-Based on [src/lifecycle/review.rs](https://github.com/amaru-oss/amaru-light/blob/main/src/lifecycle/review.rs) and
-[src/settings.rs](https://github.com/amaru-oss/amaru-light/blob/main/src/settings.rs).
+Based on [src/lifecycle/review.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/lifecycle/review.rs), [src/lifecycle/history.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/lifecycle/history.rs) and
+[src/settings.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/settings.rs).
 
 ## Next steps
 

@@ -1,0 +1,170 @@
+---
+title: Set up your first project
+description: Give Amaru Light a GitHub bot account, write the daemon and project files for one repository, check them with amaru doctor and open the web page.
+---
+
+This tutorial connects an installed Amaru Light to one GitHub repository. At the end, `amaru doctor`
+passes for GitHub and your settings, and the repository shows on the web page's **Projects** page.
+
+## Before you begin
+
+- Amaru Light [installed](/docs/amaru-light/get-started/install). The commands below run from the
+  installation directory (`~/.local/share/amaru` by default) through its `amaru` launcher.
+- A GitHub repository you maintain, and permission to add an account to it.
+- A separate GitHub account for the bot, so its comments, branches and pull requests are apart from
+  yours.
+
+## Decide how the bot pushes
+
+The bot either pushes branches to the repository itself, or to a fork it owns:
+
+| | Direct | Fork |
+| --- | --- | --- |
+| Project file | no `fork` key | `fork: my-bot/name` |
+| Bot's access to the repository | write | none needed to push; **Triage** to add labels and be assigned issues |
+| Token | fine-grained: Contents, Issues and Pull requests, read and write, on the repository | classic, with `public_repo` (`repo` for a private repository) |
+
+A fine-grained token cannot open a pull request on a repository someone else owns, so the fork setup
+needs a classic token. The daemon creates the fork when it is missing. Details and edge cases are on
+[GitHub access](/docs/amaru-light/operate/github-access).
+
+## Give the daemon the bot's token
+
+`gh` reads the token from `GH_TOKEN`, and Git gets its credentials from `gh`:
+
+```sh
+export GH_TOKEN=...        # the bot account's token, never yours
+gh auth setup-git          # once, as the user that runs the daemon
+gh auth status             # shows the bot's login
+```
+
+Keep the token in the daemon's environment, not in the settings files.
+
+## Write the project file
+
+The installation comes with `config/project.yaml`. Edit it for your repository:
+
+```yaml title="config/project.yaml"
+repo: my-user/my-project          # required: owner/name on GitHub
+base_branch: main                 # pull requests target this branch
+# fork: my-bot/my-project         # only for the fork setup
+branch_prefix: amaru/
+
+intake:
+  labels: [amaru]                 # issues with this label are picked up
+  skip_labels: [amaru:hold, needs-human]
+
+agent: claude                     # required: a name from the daemon file's agents
+
+checks:                           # run by the daemon after every agent turn
+  - name: check
+    run: make check
+    timeout: 30m
+
+review:
+  reviewers: [my-user]            # only these logins' feedback reaches the agent
+```
+
+- `repo` and `agent` are required. A project also needs `intake.labels`, `intake.assignee` or both,
+  so the daemon knows which issues are its own.
+- `checks` are the commands that prove a change works, such as your build and tests. The daemon
+  runs them itself, so the agent cannot skip them. Leave `checks` out to run none.
+- `review.reviewers` lists the GitHub logins whose review comments the agent acts on. With an empty
+  list, no review feedback reaches the agent.
+
+Every other key has a default. The full list is the
+[project file reference](/docs/amaru-light/reference/project-file).
+
+Create the `amaru` label in the repository, or use one that exists. `amaru serve` picks up only
+open issues that carry it; you can still [claim any issue by hand](/docs/amaru-light/use/claim-issues).
+
+## Write the daemon file
+
+`config/amaru.yaml` holds the machine-wide settings and lists the project files:
+
+```yaml title="config/amaru.yaml"
+state_dir: data                   # relative to this file: config/data
+poll_interval: 60s
+max_parallel: 2                   # tickets worked on at once: 1 or 2
+bot_login: my-bot                 # the bot's comments are never feedback
+web:
+  listen: 127.0.0.1:8765
+
+agents:
+  claude:
+    driver: claude
+    command: claude
+    model: sonnet
+    args: [--permission-mode, bypassPermissions]
+
+projects:
+  - project.yaml
+```
+
+The `agents` entry is explained in the
+[next tutorial](/docs/amaru-light/get-started/configure-agents). To add another repository, write a
+second project file and list it under `projects`.
+
+Both files are checked strictly: a misspelled key stops the daemon with an `unknown field` error
+that names the key and the file.
+
+## Check the setup
+
+```sh
+./amaru doctor
+```
+
+```text
+ok    settings: 1 project(s)
+ok    git: git version 2.56.1
+ok    gh: github.com
+ok    agent claude: 2.1.339 (Claude Code)
+ok    agent claude sign-in: Login method: Claude Team account
+ok    guard: amaru-guard 0.1.0
+```
+
+`doctor` exits with an error while any line says `FAIL`. Lines for the agent stay `FAIL` until you
+[configure it](/docs/amaru-light/get-started/configure-agents). `doctor` checks that `gh` is signed
+in, not what the token may do: the first ticket shows whether its permissions are enough.
+
+## Start the daemon and open the web page
+
+```sh
+./amaru serve
+```
+
+On its first start the daemon downloads the prompt guard model, then serves the web page at
+`http://127.0.0.1:8765`. Open **Projects**: each project file is listed with every setting,
+defaults included, and the key that sets it.
+
+<Figure caption="The Projects page lists every setting of each project file, with its key.">
+
+![The Projects page of Amaru Light showing two projects, amaru-oss/amaru and amaru-oss/amaru-light, each with its agent, timeouts, base branch, branch prefix, push target and intake label.](/images/amaru-light/projects.webp)
+
+</Figure>
+
+Settings change only when you edit the files and restart the daemon. The one exception is the
+**Agent** list, which picks the agent for the project's new tickets without a restart.
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| `unknown field ...` | Fix the key that the message names; both files reject unknown keys. |
+| `intake needs labels, an assignee, or both` | Set `intake.labels` or `intake.assignee`. |
+| The project's agent is not defined | `agent` in the project file must be a name under `agents` in the daemon file. |
+| `FAIL  gh: ...` | `GH_TOKEN` is missing or invalid in the shell that runs `doctor`. |
+| The daemon stops at start with a guard error | The model download failed. Check the network, or see [Prompt guard](/docs/amaru-light/operate/prompt-guard). |
+
+Based on [examples/project.yaml](https://github.com/amaru-oss/amaru-light/blob/0.1.0/examples/project.yaml),
+[examples/daemon.yaml](https://github.com/amaru-oss/amaru-light/blob/0.1.0/examples/daemon.yaml),
+[src/settings.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/settings.rs) and
+[docs/coding-bot.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/docs/coding-bot.md).
+
+## Next steps
+
+- [Configure coding agents](/docs/amaru-light/get-started/configure-agents): install and sign in the
+  agent the project uses.
+- [GitHub access](/docs/amaru-light/operate/github-access): tokens, forks and the commit author in
+  detail.
+- [Project file](/docs/amaru-light/reference/project-file): every per-repository setting.

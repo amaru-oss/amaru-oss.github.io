@@ -46,7 +46,7 @@ sandbox.
 
 1. **The base image** brings Amaru Light and what every project needs. It is published to
    `ghcr.io/amaru-oss/amaru-light` for `amd64` and `arm64`. Its full contents are in
-   [Run in a container](/docs/amaru-light/operate/run-in-container#the-base-image).
+   [Run in a container](/docs/amaru-light/operate/run-in-container#what-the-image-contains).
 2. **The project image** starts `FROM` the base image and adds only what one repository needs: its
    compilers and build tools, and the two settings files for that repository. Build one per
    project, so a bot for a Rust project never carries a JDK, and a change to one project's
@@ -112,7 +112,7 @@ in its own container with its own volumes and its own host port; inside, every o
     Start from the base image, install the toolchain as `root`, and switch back to `amaru`:
 
     ```dockerfile title="Containerfile"
-    ARG BASE_IMAGE=ghcr.io/amaru-oss/amaru-light:early-access
+    ARG BASE_IMAGE=ghcr.io/amaru-oss/amaru-light:0.1.0
     FROM ${BASE_IMAGE}
 
     USER root
@@ -135,9 +135,9 @@ in its own container with its own volumes and its own host port; inside, every o
     EXPOSE 8765
     ```
 
-    - Build on `early-access` or on a release version (`X.Y.Z`, the newest stable one on the
-      [releases](https://github.com/amaru-oss/amaru-light/releases) page), and use `nightly` only
-      as a last resort: Amaru Light is in heavy development, and things break. See
+    - Build on a release version (`X.Y.Z`, the newest stable one on the
+      [releases](https://github.com/amaru-oss/amaru-light/releases) page) or on `early-access`, and
+      use `nightly` only as a last resort: Amaru Light is in heavy development, and things break. See
       [Choose an image tag](/docs/amaru-light/operate/run-in-container#choose-an-image-tag).
     - Install packages with `microdnf`, or copy a toolchain from its official image with
       `COPY --from=`. Put toolchains under `/opt`, owned by `amaru`.
@@ -269,9 +269,9 @@ its own host port. Copy a folder's shape for your own project.
   its README says.
 </Callout>
 
-Based on [Containerfile](https://github.com/amaru-oss/amaru-light/blob/main/Containerfile),
-[examples/daemon.yaml](https://github.com/amaru-oss/amaru-light/blob/main/examples/daemon.yaml),
-[README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md#safety),
+Based on [Containerfile](https://github.com/amaru-oss/amaru-light/blob/0.1.0/Containerfile),
+[examples/daemon.yaml](https://github.com/amaru-oss/amaru-light/blob/0.1.0/examples/daemon.yaml),
+[README.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/README.md#safety),
 `src/install.rs`, and the bots in
 [orpiske/amaru-coding-bots](https://github.com/orpiske/amaru-coding-bots).
 

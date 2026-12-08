@@ -1,0 +1,192 @@
+---
+title: Configure coding agents
+description: Define Claude Code, Codex, OpenCode or IBM Bob in the Amaru Light daemon file, install and sign the CLI in, and confirm it can take work.
+---
+
+Amaru Light does not include a coding agent. It runs an agent CLI that you install and sign in, as
+the same user as the daemon. This tutorial defines one agent, installs it, signs it in and checks
+that the daemon will give it work.
+
+## Before you begin
+
+- A [project set up](/docs/amaru-light/get-started/set-up-project), with `agent:` naming the agent
+  you configure here.
+- An account with the agent's provider, or an API key for it.
+- Node.js and npm on the machine, to install a CLI from the web page. The container image includes
+  them.
+
+## Choose an agent
+
+0.1.0 supports four agent CLIs. Each has a **driver**, which tells the daemon how to start the CLI
+and read its output:
+
+| Agent | `driver` | `command` | Signs in with |
+| --- | --- | --- | --- |
+| Claude Code | `claude` | `claude` | `claude auth login` (browser), or `ANTHROPIC_API_KEY` |
+| Codex | `codex` | `codex` | `codex login --device-auth`, or an API key |
+| OpenCode | `opencode` | `opencode` | `opencode auth login` |
+| IBM Bob Shell | `bob` | `bob` | `BOB_API_KEY` only |
+
+Drivers differ in more than the command: how a session resumes, how the model is set, and whether
+the daemon can tell that the CLI is signed in. [Agents](/docs/amaru-light/reference/agents) has the
+full comparison.
+
+## Define the agent
+
+Add the agent to `agents` in the daemon file, under a name of your choice. The project file refers to
+that name:
+
+<Tabs items={['Claude Code', 'Codex', 'OpenCode', 'IBM Bob']}>
+  <Tab value="Claude Code">
+    ```yaml title="config/amaru.yaml"
+    agents:
+      claude:
+        driver: claude
+        command: claude
+        model: sonnet
+        args: [--permission-mode, bypassPermissions]
+    ```
+  </Tab>
+  <Tab value="Codex">
+    ```yaml title="config/amaru.yaml"
+    agents:
+      codex:
+        driver: codex
+        command: codex
+        args: [--dangerously-bypass-approvals-and-sandbox]
+    ```
+  </Tab>
+  <Tab value="OpenCode">
+    ```yaml title="config/amaru.yaml"
+    agents:
+      opencode:
+        driver: opencode
+        command: opencode
+        args: [--auto]
+    ```
+  </Tab>
+  <Tab value="IBM Bob">
+    ```yaml title="config/amaru.yaml"
+    agents:
+      bob:
+        driver: bob
+        command: bob
+        model: premium                  # the model tier: fast, premium or ultra
+        args: [--accept-license]
+        env:
+          BOB_API_KEY: ...              # or set it in the daemon's environment
+    ```
+  </Tab>
+</Tabs>
+
+The agent runs unattended in its own worktree and must run the project's build and tests without
+asking for permission. That is what the `args` above do.
+
+<Callout type="warn" title="The agent has the daemon user's access">
+  With these arguments the agent can run any command the daemon user can, with that user's files,
+  network and credentials. Worktrees keep changes apart but are not a sandbox. Run the daemon in a
+  [container](/docs/amaru-light/operate/run-in-container) or a VM, with a bot token limited to the
+  repositories it works on.
+</Callout>
+
+The daemon adds the arguments it needs itself (such as `-p --output-format stream-json` for Claude
+Code), so do not repeat them in `args`. You can define several agents and give each project its own,
+or switch agents per ticket later.
+
+Restart the daemon after editing the file.
+
+## Install the CLI
+
+Open the web page's **Agents** page. Each agent shows whether its CLI is installed and signed in.
+
+<Figure caption="The Agents page before sign-in: each agent has Install or Update, Check again and Sign in.">
+
+![The Agents page of Amaru Light listing three agents, claude, claude-opus and codex, each marked not signed in, with Update, Check again and Sign in buttons, and Use an API key for codex.](/images/amaru-light/agents.webp)
+
+</Figure>
+
+**Install** (or **Update**) runs `npm install --global --no-audit --no-fund <package>` as the daemon
+user, with npm's prefix set to `~/.local` unless you set one. In a container, that is the home
+volume, so the CLI survives a new image. The packages are `@anthropic-ai/claude-code`,
+`@openai/codex`, `@opencode/cli` and `@ibm/bob`. After installing, the daemon also runs the agent's
+`instructions` and `setup` steps, if any.
+
+You can install the CLI in a shell instead, as long as it ends up on the daemon's `PATH`. To use your
+own install command, set the agent's `install` key; `install: []` hides the button.
+
+Amaru Light does not ship or redistribute these CLIs. Installing one accepts its provider's terms,
+which the card shows for Claude Code and IBM Bob. IBM Bob's license does not allow publishing an
+image that contains it.
+
+## Sign the CLI in
+
+On the agent's card, **Sign in** runs the CLI's own sign-in command and shows its output: usually a
+link and a code to open on another device. If the CLI asks for input, such as a code you pasted
+back, type it in the box the page shows. **Use an API key** (Codex) sends a key to
+`codex login --with-api-key` on standard input; the key is not stored or shown by Amaru.
+
+The CLI stores its credentials where it always does, in the daemon user's home. Signing in from a
+shell as that user works too:
+
+```sh
+claude auth login
+codex login --device-auth
+opencode auth login
+```
+
+IBM Bob signs in only in its own terminal interface. For unattended runs, give it `BOB_API_KEY`.
+
+## Check that the agent can take work
+
+**Check again** runs the CLI's status command. Then run:
+
+```sh
+./amaru doctor
+```
+
+```text
+ok    agent claude: 2.1.339 (Claude Code)
+ok    agent claude sign-in: Login method: Claude Team account
+```
+
+The scheduler checks each agent the same way. An agent that is not installed, or whose status
+command says it is not signed in, gets no work: its projects show a **Not taking work** notice until
+it is ready, and the daemon picks work up again on its next poll.
+
+<Figure caption="While the project's agent is not signed in, the Tickets page says which projects are paused and why.">
+
+![The Tickets page showing two red notices, Not taking work for amaru-oss/amaru and for amaru-oss/amaru-light, because agent claude is not signed in, above empty ticket counters.](/images/amaru-light/dashboard-agent-not-signed-in.webp)
+
+</Figure>
+
+Codex and Claude Code have a status command. IBM Bob and OpenCode have none the daemon can trust,
+so they count as ready once installed, and a sign-in problem shows on their first turn instead.
+
+## Choose which agent works on what
+
+- **A project's default:** `agent:` in the project file, or the **Agent** list on the Projects page,
+  which takes effect without a restart. On the command line: `amaru default-agent owner/name codex`.
+- **One issue:** pick the agent in the **Claim issue** dialog, or `amaru claim owner/name#42 --agent codex`.
+- **A ticket under way:** `amaru agent <ticket> codex`. The new agent takes over at the next turn, in
+  a new session that starts from the commits made so far.
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| `FAIL  agent <name>: ...` in `doctor` | The CLI is not on the daemon's `PATH`. Install it from the page, or check `command`. |
+| `agent <name> is not signed in` | Sign in on the Agents page, or as the daemon user in a shell. |
+| The agent stops to ask for permission | Set the unattended `args` shown above. |
+| An OpenCode or Bob ticket blocks on its first turn | The CLI is installed but not signed in, or Bob has no `BOB_API_KEY`. |
+
+Based on [src/settings.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/settings.rs),
+[src/install.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/install.rs),
+[src/login.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/login.rs),
+[src/agent/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/src/agent) and
+[examples/daemon.yaml](https://github.com/amaru-oss/amaru-light/blob/0.1.0/examples/daemon.yaml).
+
+## Next steps
+
+- [Run your first ticket](/docs/amaru-light/get-started/run-first-ticket): give the agent an issue.
+- [Agents](/docs/amaru-light/reference/agents): every driver difference in one table.
+- [Daemon file](/docs/amaru-light/reference/daemon-file#agents): every agent key.

@@ -11,12 +11,14 @@ CLI session. This page explains how a ticket moves from claim to merge.
 ```text
 claim → QUEUED → PREPARING → IMPLEMENTING → CHECKING → SELF_REVIEW → PUBLISHING
       → AWAITING_REVIEW ⇄ ADDRESSING_REVIEW → DONE (after you merge)
-QUEUED → WAITING (for an issue it depends on) → QUEUED, by itself
+QUEUED → WAITING (for a dependency's pull request) → QUEUED
 any step → BLOCKED (with the reason on the issue) → resumes when unblocked
 ```
 
-An issue claimed for analysis goes `PREPARING → ANALYZING → DONE` instead. A ticket can also end
-`CANCELLED`. Ticket IDs are the daemon's own numbers, shown by `amaru status`, not issue numbers.
+An issue claimed for analysis goes `PREPARING → ANALYZING → DONE` instead. A ticket ends
+`CANCELLED` when you cancel it, close the issue, or close the pull request without merging. Ticket
+IDs are the daemon's own numbers, shown by `amaru status`, not issue numbers. Every state is
+described in [Terminology](/docs/amaru-light/reference/terminology#ticket-states).
 
 ## Principles
 
@@ -37,17 +39,21 @@ An issue claimed for analysis goes `PREPARING → ANALYZING → DONE` instead. A
   itself. The daemon pushes, opens the pull request and runs the checks. The role wins over
   user-wide and repository instructions about pushing, pull requests, approvals and questions.
 - **Deterministic checks.** The daemon runs the project's checks itself after every turn and sends
-  the failures back to the same session, up to `max_fix_rounds`. A local check that passes when
-  run again is reported as flaky instead, and when the rounds run out another agent gets one look
-  before the ticket stops.
-- **At most two tickets in progress.** `max_parallel` is `1` or `2`. A ticket waiting for review
-  frees its worker slot.
-- **Dependent issues.** An issue whose body says `Depends on #12` or `Blocked by #12` starts once
-  #12 has a pull request, on a branch stacked on it. Until then the ticket is `WAITING`, not
-  blocked, and nothing is posted on the issue.
+  the failures back to the same session, up to `max_fix_rounds`. A failing local check runs once more
+  first, to tell a flaky one. When the rounds run out, another signed-in agent gets one turn before
+  the ticket blocks.
+- **At most two agents at once.** `max_parallel` (`1` or `2`) limits the tickets with an agent turn
+  running. Checks, waiting for review and waiting for a dependency take no worker slot.
+- **Dependent issues.** An issue whose body says `Depends on #12` or `Blocked by #12`, or that GitHub
+  marks as blocked by #12, is `WAITING` until #12 has a pull request, then works on a branch stacked
+  on it. A waiting ticket is not blocked, and nothing is posted on the issue.
+- **Retries by time.** Errors that pass on their own, such as an outage or a rate limit, are retried
+  after 1, 5, 15 and 60 minutes; the fifth in a row blocks the ticket.
+- **A clean branch.** Before every push, the branch is rebased onto the latest base, and files the
+  agent did not list as part of the change are kept out of the pull request.
 - **Restartable.** Tickets live in SQLite. After a restart or a crash every unfinished ticket
-  continues from its last state. Check results are saved per commit, so a restart does not run
-  again the checks that already passed.
+  continues from its last state. Check results are saved per commit, so checks that already passed
+  do not run again.
 - **Never merges.** The daemon pushes only to the branches it created. Closing the issue cancels the
   ticket, and so does closing its pull request without merging it.
 
@@ -88,8 +94,8 @@ as soon as nothing will run in it again. A blocked ticket keeps its worktree for
 `workspace.keep_blocked`, 7 days by default; branches always stay, so unblocking recreates it.
 `amaru clean` does the same at once.
 
-Based on [docs/architecture.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/architecture.md) and
-`src/ticket.rs`, `src/scheduler.rs`, `src/scheduler/maintain.rs` and `src/lifecycle/`.
+Based on [docs/architecture.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/docs/architecture.md), [src/ticket.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/ticket.rs) and
+[src/lifecycle/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/src/lifecycle/).
 
 ## Next steps
 
