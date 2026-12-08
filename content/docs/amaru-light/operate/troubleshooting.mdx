@@ -42,6 +42,7 @@ loopback without `AMARU_WEB_TOKEN`.
 | Symptom | Fix |
 | --- | --- |
 | `Must have admin rights` (HTTP 403) when labelling | The bot cannot label. It works without labels; unblock with `amaru unblock`. |
+| `Resource not accessible by personal access token` (HTTP 403) on an issue comment, and the ticket errors in a row | The token cannot write issues on that repository. Give it Issues read and write there (fine-grained), or `public_repo` (classic). |
 | Pushes fail to authenticate | Run `gh auth setup-git` as the daemon user. |
 | The pull request cannot be created from a fork | The fork must belong to the bot; use a classic token with `public_repo`. |
 | Assigning the bot does nothing | Assignment needs repository access; use `intake.labels` instead. |

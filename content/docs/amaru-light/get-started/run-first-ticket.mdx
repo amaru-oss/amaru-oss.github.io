@@ -99,6 +99,12 @@ Not every problem stops a ticket. The daemon handles these by itself:
 - **An issue that depends on another** (`Depends on #12` or `Blocked by #12` in its body) is
   `WAITING` until #12 has a pull request, then stacks on its branch.
 
+<Figure caption="A ticket resting after errors in a row: the bot's token could not comment on the issue (HTTP 403), so the daemon tries again after 1 minute, then after 5.">
+
+![The ticket page of an analyze-only ticket for amaru-oss/amaru-light#71, still queued, with a Guide the agent box and a timeline showing Claimed, two Label skipped events and two errors in a row from a gh api call that failed with HTTP 403, next to its details.](/images/amaru-light/ticket-retry.webp)
+
+</Figure>
+
 When the daemon needs a person, the ticket is `BLOCKED`. It adds the `amaru:blocked` label and
 comments on the issue with the reason, for example a decision the issue leaves open, missing access,
 or a risk the agent will not take. To continue:
