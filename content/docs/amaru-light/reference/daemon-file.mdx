@@ -36,7 +36,7 @@ projects:
 | --- | --- | --- |
 | `state_dir` | `data` | The database, the repository clones and the ticket worktrees. |
 | `poll_interval` | `60s` | How often the daemon looks for new issues, ticket changes and pull request activity. |
-| `max_parallel` | `2` | Tickets that hold a worker slot at once: `1` or `2`. |
+| `max_parallel` | `2` | Agent turns that run at once: `1` or `2`. |
 | `gh` | `gh` | The GitHub CLI executable. It reads the bot's token from `GH_TOKEN`. |
 | `bot_login` | none | The bot's GitHub login. Its own comments and reviews are never treated as feedback. |
 | `web.enabled` | `true` | Serve the [web interface](/docs/amaru-light/operate/web-interface). |
@@ -49,7 +49,7 @@ projects:
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `driver` | required | `claude` (Claude Code), `codex` (Codex CLI) or `bob` (IBM Bob Shell): which output format to read. |
+| `driver` | required | `claude` (Claude Code), `codex` (Codex CLI), `opencode` (OpenCode) or `bob` (IBM Bob Shell). See [Agents](/docs/amaru-light/reference/agents). |
 | `command` | required | The executable, on `PATH` or as an absolute path. |
 | `args` | `[]` | Extra arguments added to every call, for example the permission mode. |
 | `model` | none | Passed as `--model`. For Bob, the model tier `fast`, `premium` or `ultra`. |
@@ -57,7 +57,7 @@ projects:
 | `login`, `login_with_key`, `login_status` | by driver | How the web page signs the CLI in and checks it. `[]` turns each off. |
 | `setup` | `[]` | Argument lists for `command`, run at each start, for example to install plugins. Must be safe to repeat. |
 | `instructions` | none | A file copied at each start to the CLI's user-wide instructions file. |
-| `install` | by driver | The command line the web page's **Install** button runs. |
+| `install` | by driver | The command line the web page's **Install** button runs: `npm install --global --no-audit --no-fund <package>` by default. `[]` hides the button. |
 
 The daemon adds the arguments it needs itself, so do not repeat them in `args`. The agent runs
 unattended and must not stop to ask for permission:
@@ -76,8 +76,8 @@ agents:
     args: [--accept-license]
 ```
 
-Based on [docs/configuration.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/configuration.md) and
-[examples/daemon.yaml](https://github.com/amaru-oss/amaru-light/blob/main/examples/daemon.yaml).
+Based on [src/settings.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/settings.rs) and
+[examples/daemon.yaml](https://github.com/amaru-oss/amaru-light/blob/0.1.0/examples/daemon.yaml).
 
 ## Next steps
 

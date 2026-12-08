@@ -1,26 +1,40 @@
 ---
 title: Web interface
-description: The web interface built into amaru serve, covering its pages and actions, its settings, and how to secure access with an SSH tunnel or AMARU_WEB_TOKEN.
+description: A tour of the web interface built into amaru serve, from Tickets to Agents, Disk and Settings, and how to secure it with a tunnel or a token.
 ---
 
-`amaru serve` also serves a small web interface, at `http://127.0.0.1:8765` by default. It shows
-what the daemon is doing and offers the same actions as the command line. It is built into the
-`amaru` binary; `amaru drain` and `amaru claim --now` do not start it.
+`amaru serve` also serves a web interface, at `http://127.0.0.1:8765` by default. It shows what the
+daemon is doing and offers the same actions as the command line. It is built into the `amaru`
+binary; `amaru drain` and `amaru claim --now` do not start it.
 
 ## Before you begin
 
 A running `amaru serve`. In a container, publish the port as in
-[Run in a container](/docs/amaru-light/operate/run-in-container#reach-the-web-interface).
+[Run in a container](/docs/amaru-light/operate/run-in-container#start-the-container).
 
 ## Pages
 
+The sidebar has five pages; the header has search (<kbd>Ctrl</kbd>+<kbd>K</kbd>), the **Live**
+indicator, **Claim issue** and the theme switch. Addresses use a `#`, such as
+`http://127.0.0.1:8765/#/tickets/7`, so links to a page or a ticket keep working.
+
 | Page | What it shows and does |
 | --- | --- |
-| **Tickets** | Every ticket with its state, pull request and last change. Paste an issue to claim it. |
-| **A ticket** | Links, the reason it is blocked, and a live timeline. **Unblock**, **Cancel**, **Guide the agent**, **Skip checks**, **Publish** and **Agent**. |
-| **Projects** | The settings of each project file; **Agent** picks the default agent for new tickets. |
-| **Agents** | Whether each agent CLI is installed and signed in; installing and signing it in. |
-| **Disk** | Every ticket worktree with its size, and the free space; deletes left-over worktrees. |
+| **Tickets** | Every ticket with counters, filters and search; projects not taking work. See [Monitor tickets](/docs/amaru-light/use/monitor-tickets). |
+| **A ticket** | Details, the reason it is blocked, pending guidance, review feedback and the live timeline. **Unblock**, **Publish**, **Skip checks**, **Cancel**, **Guide** and the **Agent** list. |
+| **Projects** | Every setting of each project file with its key; the **Agent** list sets the default agent for new tickets. Each project has Overview, Tasks and Settings tabs. |
+| **Agents** | Whether each agent CLI is installed and signed in; **Install** or **Update**, **Sign in**, **Use an API key** and **Check again**. See [Configure coding agents](/docs/amaru-light/get-started/configure-agents). |
+| **Disk** | Free space and every worktree; deletes left-over ones. See [Manage worktrees and disk](/docs/amaru-light/use/manage-worktrees). |
+| **Settings** | The theme, the saved access token, keyboard shortcuts, and the daemon file with every setting and its key. |
+
+<Figure caption="The Settings page shows the daemon file, defaults included. Environment variables show by name only.">
+
+![The Settings page of Amaru Light with Appearance (Light, Dark, System), Access with a saved token, Keyboard shortcuts, and the Daemon file card listing version 0.1.0, poll interval, tickets at once, state directory, bot login, web listen address and prompt guard settings.](/images/amaru-light/settings.webp)
+
+</Figure>
+
+Settings are read-only on the page, apart from the default agent of each project and the agent of
+each ticket. Edit the files and restart the daemon to change the rest.
 
 ## Settings
 
@@ -34,9 +48,10 @@ The daemon fails at startup when it cannot listen on that address; give each dae
 
 ## Secure access
 
-<Callout type="warn">
-  Anyone who can reach the port can claim, unblock and cancel tickets, and sign the agent CLIs in.
-  With the default `127.0.0.1`, that is only the users of the same machine.
+<Callout type="warn" title="The page controls the daemon">
+  Anyone who can reach the port can claim, unblock and cancel tickets, guide the agent, and install
+  and sign in the agent CLIs. With the default `127.0.0.1`, that is only the users of the same
+  machine.
 </Callout>
 
 To reach the page from elsewhere, prefer an SSH tunnel over opening the port:
@@ -51,14 +66,36 @@ If you do open it, set `AMARU_WEB_TOKEN` in the daemon's environment:
 export AMARU_WEB_TOKEN="$(openssl rand -hex 24)"
 ```
 
-The page asks for the token once; API clients send it as `Authorization: Bearer <token>`. The page
+The page then asks for the token once and keeps it in the browser; **Settings** can replace or
+forget it. The daemon warns at startup when it listens beyond loopback without a token. The page
 does not use HTTPS itself; put a reverse proxy in front of it if the token crosses a network you do
-not trust. The JSON API is listed in [docs/web-ui.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/web-ui.md#the-api).
+not trust.
 
-Based on [docs/web-ui.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/web-ui.md).
+## The JSON API
+
+The page uses a JSON API under `/api/`, which scripts can call too:
+
+- With `AMARU_WEB_TOKEN` set, every route except `GET /api/health` needs
+  `Authorization: Bearer <token>`.
+- Every request that changes something (any method but `GET`) needs an `x-amaru-action` header. A
+  page on another site cannot send it, because the daemon refuses the browser's cross-origin check.
+
+```sh
+curl -s http://127.0.0.1:8765/api/health
+```
+
+```json
+{"ok":true,"version":"0.1.0"}
+```
+
+The routes are defined in [src/web/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/src/web).
+
+Based on [src/web/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/src/web) and
+[web/src/](https://github.com/amaru-oss/amaru-light/tree/0.1.0/web/src).
 
 ## Next steps
 
+- [Monitor tickets](/docs/amaru-light/use/monitor-tickets): the Tickets page and the timeline.
 - [Steer tickets](/docs/amaru-light/use/steer-tickets): the same actions from the command line.
 - [Environment variables](/docs/amaru-light/reference/environment-variables): `AMARU_WEB_TOKEN` and
   the other variables.

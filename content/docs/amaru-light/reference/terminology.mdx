@@ -13,14 +13,14 @@ Amaru Light uses these terms consistently in its documentation, command line and
 | Daemon file | The machine-wide settings, usually `amaru.yaml`. See [Daemon file](/docs/amaru-light/reference/daemon-file). |
 | Project file | The settings for one repository. See [Project file](/docs/amaru-light/reference/project-file). |
 | Agent | An agent CLI defined in the daemon file under a name of your choice. |
-| Driver | Which agent CLI's output the daemon reads: `claude`, `codex` or `bob`. |
+| Driver | How the daemon runs an agent CLI and reads its output: `claude`, `codex`, `opencode` or `bob`. See [Agents](/docs/amaru-light/reference/agents). |
 | Session | One agent CLI conversation. Each ticket keeps one session across all its steps. |
 | Context pack | What a new session starts from when the old one is lost: the issue, the current diff and the review threads. |
 | Result file | `.amaru/result.json`, written by the agent after each step. See [Result file](/docs/amaru-light/reference/result-file). |
 | Checks | The project's commands, run by the daemon after each agent turn. |
 | Worktree | The separate Git working copy of one ticket. |
 | State directory | `state_dir`: the database and the repository clones. |
-| Worker slot | One of at most two tickets in progress (`max_parallel`). |
+| Worker slot | One of at most two agent turns running at once (`max_parallel`). Checks and waiting take none. |
 | Intake | The rules that decide which issues `amaru serve` claims by itself. |
 | Guidance | Directions you send into a ticket's session with `amaru guide`. |
 | Prompt guard | The local prompt injection classifier, `amaru-guard`. |
@@ -30,19 +30,20 @@ Amaru Light uses these terms consistently in its documentation, command line and
 | State | Meaning |
 | --- | --- |
 | `QUEUED` | Claimed, waiting for a worker slot. |
+| `WAITING` | Waiting for something that resolves itself, such as a dependency getting a pull request; checked every poll. |
 | `PREPARING` | Syncing the repository and creating the worktree. |
 | `ANALYZING` | Writing an analysis instead of implementing. |
 | `IMPLEMENTING` | The agent is working on the issue. |
-| `CHECKING` | The daemon runs the project's checks. |
+| `CHECKING` | The daemon runs the project's checks, without a worker slot. |
 | `SELF_REVIEW` | The diff is reviewed before publishing, when enabled. |
 | `PUBLISHING` | Pushing the branch and opening or updating the pull request. |
 | `AWAITING_REVIEW` | The pull request is open; the ticket holds no worker slot. |
 | `ADDRESSING_REVIEW` | A review round, CI fix or rebase is running. |
 | `DONE` | The pull request was merged, or the analysis was posted. |
 | `BLOCKED` | Waiting for you, with the reason on the issue. |
-| `CANCELLED` | Cancelled, for example because the issue was closed. |
+| `CANCELLED` | Cancelled by you, or because the issue or the pull request was closed without merging. |
 
-Based on [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md), [docs/design.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/design.md) and `src/ticket.rs`.
+Based on [docs/architecture.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/docs/architecture.md) and [src/ticket.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/ticket.rs).
 
 ## Next steps
 

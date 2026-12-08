@@ -11,13 +11,13 @@ GitHub (60 seconds by default) and uses no webhooks.
 
 | Component | Role | Implementation |
 | --- | --- | --- |
-| Scheduler | Intake, the ticket queue, worker slots, polling pull requests and retention | `src/scheduler/` |
+| Scheduler | Intake, the ticket queue, worker slots, polling pull requests and retention | `src/scheduler.rs`, `src/scheduler/` |
 | Lifecycle | One ticket's steps, its session and review rounds | `src/lifecycle/` |
-| Ticket source | List, claim, comment on and label issues; dependencies | GitHub through `gh`, Jira through `curl` (`src/forge/`) |
+| Ticket source | List, claim, comment on and label issues; dependencies | GitHub through `gh`, Jira through its REST API and `curl` (`src/forge/`) |
 | Forge | Push branches, open pull requests, read reviews and checks, reply | GitHub through `gh` (`src/forge/`) |
-| Agent drivers | Start and resume sessions, stream events, cancel | Claude Code, Codex and IBM Bob (`src/agent/`) |
+| Agent drivers | Start and resume sessions, stream events, cancel | Claude Code, Codex, OpenCode and IBM Bob (`src/agent/`); see [Agents](/docs/amaru-light/reference/agents) |
 | Workspace | Mirror clone, one worktree per ticket, retention | Git worktrees (`src/worktree.rs`, `src/cleanup.rs`) |
-| Checks | The project's commands, with timeouts | Shell (`src/checks.rs`) |
+| Checks | The project's commands, with timeouts; run without a worker slot | `sh -c` (`src/checks.rs`) |
 | Store | Tickets, states, session IDs and the event log | SQLite (`src/db.rs`) |
 | Web interface | The pages and JSON API served by `amaru serve` | `src/web/`, assets in `web/` |
 | Prompt guard | Screens untrusted text before the agent reads it | `src/guard.rs`, `src/lifecycle/screen.rs`, crate `guard/` |
@@ -34,9 +34,7 @@ GitHub (60 seconds by default) and uses no webhooks.
 
 The prompts in `prompts/` are compiled into the binary and can be overridden per installation.
 
-Based on [README.md](https://github.com/amaru-oss/amaru-light/blob/main/README.md#development), [docs/design.md](https://github.com/amaru-oss/amaru-light/blob/main/docs/design.md) and the `src/`
-tree. Where `design.md` predates the code (it lists only Claude Code and Codex, and says the daemon
-has no HTTP interface), this page follows the code.
+Based on [docs/architecture.md](https://github.com/amaru-oss/amaru-light/blob/0.1.0/docs/architecture.md) and [src/lib.rs](https://github.com/amaru-oss/amaru-light/blob/0.1.0/src/lib.rs).
 
 ## Next steps
 
