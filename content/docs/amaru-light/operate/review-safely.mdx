@@ -1,0 +1,240 @@
+---
+title: Review pull requests safely
+description: Let Amaru Light review pull requests from people you do not know, with you choosing which ones it reads and GitHub requiring a person's approval to merge.
+---
+
+Amaru Light can review the pull requests other people open, and approve them or request changes. On
+a public repository, anyone can open one. This page sets up two gates, so that the bot's review
+helps you decide and never decides alone:
+
+1. **Before the review**, someone you trust chooses the pull request, with a label or a review
+   request.
+2. **Before the merge**, GitHub requires the approval of a person you named. Amaru Light itself never
+   merges.
+
+To hand the GitHub part to your coding agent, go to
+[the prompt](#set-it-up-with-your-coding-agent).
+
+## Before you begin
+
+- Reviewing pull requests needs Amaru Light 0.2.0 or later. Run the newest release, and update when a
+  new one comes out.
+- Give the bot [a GitHub account of its own](/docs/amaru-light/operate/github-access), separate from
+  yours. This page calls it `my-bot`, and calls you `my-user`.
+- You need admin access to the repository. Code owners and rulesets work in public repositories on
+  every GitHub plan; a private repository needs a paid plan, such as GitHub Pro or Team.
+
+## Choose what the bot reviews
+
+On the project's page, open **Settings**, then **Pull request reviews**. The same settings in the
+project file:
+
+```yaml title="project.yaml"
+pr_review:
+  enabled: true
+  labels: [needs-review]    # only pull requests that carry this label
+  max_rounds: 1             # a later push is not reviewed until you ask again
+  verdict: true             # may approve or request changes
+  access: read_only         # the default
+```
+
+| On the page | Key | Safe choice |
+| --- | --- | --- |
+| Only with a label | `labels` | One label that only people you trust can add. GitHub lets people with triage access or higher add labels. |
+| Only when a review is requested from | `requested_from` | The bot's own account, such as `[my-bot]`, if you prefer review requests to labels. Requesting a review needs write access, and the bot needs read access to be asked. |
+| Rounds | `max_rounds` | `1`, the default. With more, each push after a review starts another one, without you choosing it again. |
+| Approve or request changes | `verdict` | On or off, as you like. The merge gate below is what makes it safe to leave on. |
+| Read-only reviewers | `access` | On (`read_only`), the default. |
+
+<Callout type="warn" title="Set a label or a review request">
+With neither, Amaru Light reviews every pull request opened from then on, by anyone. That also
+spends your model budget on all of them.
+</Callout>
+
+If a workflow in your repository adds labels automatically, make sure that it does not add this one
+to pull requests from people you do not know.
+
+Look through a pull request before you add the label: what it changes, and whether its text is
+written for a reviewer or for an AI agent. To have another review after new commits, look at the
+commits first, then remove the label and add it again, or request a review from the bot.
+
+### Keep the reviewers read-only
+
+A read-only reviewer reads the pull request and writes only its review. Its shell reaches no
+network. Claude Code, Codex and OpenCode can work this way; with another agent, the review stops
+and says so. Choose one of the three rather than turning read-only off: the other setting, `full`,
+gives the reviewer all the rights of an agent that writes code, on code nobody has checked yet.
+
+The reviewer also runs without the bot's GitHub token, and a review that contains a secret Amaru
+Light knows is not posted. The tools you add to a reviewer's profile, such as MCP servers, still
+work, so give it only what a review needs.
+
+## Require a person's approval on GitHub
+
+An approval counts towards GitHub's required approvals when its author has write access, and that
+includes a bot's. Requiring *one approval* is therefore not enough: require the approval of a
+**code owner**, and make only people code owners. The bot can still approve, and its request for
+changes still blocks the merge if it has write access.
+
+<Steps>
+<Step>
+
+**Name the people who must approve.** Add this file to the default branch:
+
+```text title=".github/CODEOWNERS"
+* @my-user
+```
+
+List more people or teams on the same line if you have them; one of them is enough. Each needs write
+access. Do not list the bot, or a team it belongs to.
+
+If the file exists already, keep its rules and check each line: the last one that matches a file
+decides who owns it.
+
+</Step>
+<Step>
+
+**Merge that file first.** Until it is on the default branch, the rule in the next step has no
+owner to ask.
+
+</Step>
+<Step>
+
+**Create the rule.** In the repository, open **Settings**, **Rules**, **Rulesets**, then **New
+ruleset** and **New branch ruleset**:
+
+- Set **Enforcement status** to **Active**.
+- Under **Target branches**, add the default branch.
+- Keep **Restrict deletions** and **Block force pushes** ticked.
+- Tick **Require a pull request before merging**, with **Required approvals** at `1`.
+- Tick **Require review from Code Owners**.
+- Tick **Dismiss stale pull request approvals when new commits are pushed**, so that an approval
+  does not cover code pushed after it.
+
+</Step>
+<Step>
+
+**If you are the only code owner, add a bypass.** GitHub does not let you approve your own pull
+requests. Under **Bypass list**, add **Repository admin** and change **Always allow** to **For pull
+requests only**. You can then merge your own, and nobody pushes to the branch directly. With two or
+more code owners, leave the list empty and approve each other's.
+
+</Step>
+<Step>
+
+**Check the bot's access.** It must not be an admin, which would let it use the bypass. Read access
+is enough to post reviews; give it write access only if it also pushes branches to this repository
+or if its request for changes should block a merge.
+
+</Step>
+</Steps>
+
+Older rules under **Settings**, **Branches** apply together with the new ruleset, and the bypass
+does not cover them. If a workflow pushes commits to the default branch, for example to release, the
+ruleset stops it until it opens a pull request instead.
+
+## Set it up with your coding agent
+
+Give this prompt to your own coding agent, such as Claude Code or Codex, in a checkout of the
+repository. It uses `gh` signed in **as you**, an admin of the repository. Do not run it as an Amaru
+Light ticket, or with the bot's account or token. Replace the three values at the top.
+
+```text title="Prompt"
+Protect the default branch of this repository, so that no pull request merges
+without the approval of a person. An AI bot reviews our pull requests. It may
+approve them or request changes, and that must stay possible, but its approval
+must never be enough to merge.
+
+Repository: owner/name
+People who must approve (GitHub logins or teams): @my-user
+Bot accounts: my-bot
+
+Use the GitHub CLI (`gh`) as it is signed in now. Never print, store or ask for
+a token.
+
+1. Look, and change nothing yet:
+   - `gh api user`: stop if this is one of the bot accounts.
+   - `gh api repos/OWNER/REPO`: note the default branch. Stop if I am not an
+     admin of the repository.
+   - The CODEOWNERS file on the default branch. GitHub uses the first it finds
+     in `.github/`, the root and `docs/`.
+   - The rulesets (`repos/OWNER/REPO/rulesets`, and each one by its id) and the
+     classic protection (`repos/OWNER/REPO/branches/BRANCH/protection`; a 404
+     that says the branch is not protected means there is none).
+   - The role of each person above and of each bot
+     (`repos/OWNER/REPO/collaborators/LOGIN/permission`). The people need write
+     access. A bot must not be an admin, a code owner, or in a team that is one.
+   - The workflows in `.github/workflows/` that push to the default branch,
+     which the new rule would stop, and those that add labels to pull requests.
+
+2. Show me what you found and the exact changes you propose. Point out every
+   conflict with what exists. Wait for my yes before you change anything.
+
+3. Open a pull request that adds `.github/CODEOWNERS` with the line
+   `* ` followed by the people above. If a CODEOWNERS file exists, edit that one:
+   keep its rules, and make sure that every file has an owner and that no bot is
+   one. Do not merge it. Ask me to, and wait until it is on the default branch.
+
+4. Then create a branch ruleset with `gh api -X POST repos/OWNER/REPO/rulesets`:
+   - name "Require a person's approval", target "branch", enforcement "active"
+   - conditions: ref_name include ["~DEFAULT_BRANCH"], exclude []
+   - rules: "deletion", "non_fast_forward", and "pull_request" with
+     required_approving_review_count 1, require_code_owner_review true,
+     dismiss_stale_reviews_on_push true, require_last_push_approval false,
+     required_review_thread_resolution false
+   - bypass_actors: if only one person is listed above, the repository admin
+     role (actor_type "RepositoryRole", actor_id 5, bypass_mode "pull_request"),
+     because GitHub does not let people approve their own pull requests.
+     Otherwise none.
+   If a ruleset already does part of this, propose a change to it instead of a
+   second one. Do not remove or weaken any existing rule.
+
+5. Check the result, and show me the output:
+   - `gh api repos/OWNER/REPO/rules/branches/BRANCH` lists the pull_request rule
+     with the values above.
+   - `gh api repos/OWNER/REPO/codeowners/errors` lists no errors.
+   - The ruleset, read again by its id, has the bypass list you meant. If it has
+     an entry, tell me to confirm on the ruleset's page that it reads
+     "Repository admin" and "For pull requests only".
+
+Finish with a short list of what you changed, what you left alone, and what I
+still have to do by hand. If a step fails, stop and tell me. Do not work around
+it.
+```
+
+The prompt covers GitHub only. Set the review settings above on Amaru Light's own page.
+
+## Check that it works
+
+1. Open a small pull request from an account that is not a code owner, without the label. The bot
+   leaves it alone.
+2. Add the label. The bot posts its review.
+3. If the bot approves, the pull request still says that a code owner's review is required, and
+   it cannot be merged without one. As an admin with the bypass, you see an option to bypass the
+   rules instead; leave it for your own pull requests.
+4. Approve it as a code owner. It can now be merged.
+
+## What is left to you
+
+The bot's review is advice. Read the change yourself before you approve it, also when the bot
+approved it, and take most care with workflows, build scripts, dependencies and the `CODEOWNERS`
+file. The [prompt guard](/docs/amaru-light/operate/prompt-guard) screens the text of a pull request,
+and a [container](/docs/amaru-light/operate/run-in-container) keeps the daemon apart from the rest
+of your machine. Keep both on: neither replaces your own look.
+
+Based on [src/settings/pr_review.rs](https://github.com/amaru-oss/amaru-light/blob/main/src/settings/pr_review.rs),
+[src/scheduler/reviews.rs](https://github.com/amaru-oss/amaru-light/blob/main/src/scheduler/reviews.rs),
+[src/lifecycle/pr_review.rs](https://github.com/amaru-oss/amaru-light/blob/main/src/lifecycle/pr_review.rs),
+[src/agent/read_only.rs](https://github.com/amaru-oss/amaru-light/blob/main/src/agent/read_only.rs) and
+GitHub's documentation on
+[code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
+and [rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets).
+
+## Next steps
+
+- [GitHub access](/docs/amaru-light/operate/github-access): the bot's account and a token that
+  reaches only what it needs.
+- [Run in a container](/docs/amaru-light/operate/run-in-container): keep the daemon and its agents
+  apart from your machine.
+- [Handle reviews and CI](/docs/amaru-light/use/handle-reviews): the reviews the bot receives on its
+  own pull requests.

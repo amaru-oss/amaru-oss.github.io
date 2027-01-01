@@ -67,6 +67,7 @@ structure and conventions, never product facts, so it has no conflict with eithe
 | Container model: base and project images, walkthrough | `amaru-light/get-started/containers` | `Containerfile`, `examples/daemon.yaml`, `src/install.rs`, orpiske/amaru-coding-bots `bots/*/` |
 | Web interface | `amaru-light/operate/web-interface` | `src/web/`, `web/src/` |
 | Prompt guard | `amaru-light/operate/prompt-guard` | `src/lifecycle/screen.rs`, `guard/src/config.rs` |
+| Safe review of other people's pull requests, GitHub merge gate | `amaru-light/operate/review-safely` | `src/settings/pr_review.rs`, `src/scheduler/reviews.rs`, `src/lifecycle/pr_review.rs` at `0.2.0` and `main` (the page needs 0.2.0; the rest of the site is at 0.1.0), GitHub Docs for code owners and rulesets |
 | Troubleshooting | `amaru-light/operate/troubleshooting` | `src/settings.rs`, `src/bin/amaru.rs`, `src/scheduler.rs`, `src/lifecycle/` |
 | Components and modules | `amaru-light/contributing/architecture` | `docs/architecture.md`, `src/` tree |
 | Amaru status and milestones, target architecture diagram | `amaru/get-started/status-and-roadmap` | `README.md`, `docs/architecture/ROADMAP.md`, `docs/architecture/architecture.png` (copied as `public/images/amaru/architecture.webp`, 3000px) |
